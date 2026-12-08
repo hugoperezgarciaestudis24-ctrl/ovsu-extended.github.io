@@ -331,7 +331,9 @@ async function scanVisibleContent(meta,cloud=null,selectionVersion=imageSelectio
     ca:'La ubicació es comprova buscant GPS a les metadades i adreces o coordenades llegibles a la imatge. El sistema no pot identificar un lloc exacte només pel paisatge.',
     en:'Location is checked by looking for GPS in the metadata and readable addresses or coordinates in the image. The system cannot identify an exact place from scenery alone.'
   }[document.getElementById('languageSelect')?.value||'es'];
-  result.innerHTML=`<div class="analysis-summary"><h3 class="${cls}">${label}</h3><p class="score">${esc(summary)}</p>${signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>No se identificaron señales sensibles en los datos analizados. Esto no garantiza que la imagen no contenga información privada.</p>'}${reviewHints.length?'<h4>Qué revisar antes de compartir</h4><ul>'+reviewHints.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</div>${renderImageAnalysisPanels(meta,cloud,signals)}<p class="mini-note">${cloud?'Análisis local combinado: rostros, escena, objetos, texto y metadatos.':supported?'Se usaron detectores disponibles en este navegador.':'Solo se han revisado los metadatos.'} ${notes.map(esc).join(' ')}</p><p class="mini-note">${locationNote} Human no identifica a las personas. Las coincidencias de escena son orientativas y no identifican direcciones ni sitios exactos.</p>`
+  const extInsightsMarkup=typeof renderImageExtensionInsights==='function'?renderImageExtensionInsights(meta,cloud,signals):'';
+  lastImageScanContext={meta,cloud,signals};
+  result.innerHTML=`<div class="analysis-summary"><h3 class="${cls}">${label}</h3><p class="score">${esc(summary)}</p>${signals.length?'<ul>'+signals.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':'<p>No se identificaron señales sensibles en los datos analizados. Esto no garantiza que la imagen no contenga información privada.</p>'}${reviewHints.length?'<h4>Qué revisar antes de compartir</h4><ul>'+reviewHints.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul>':''}</div>${extInsightsMarkup}${renderImageAnalysisPanels(meta,cloud,signals)}<p class="mini-note">${cloud?'Análisis local combinado: rostros, escena, objetos, texto y metadatos.':supported?'Se usaron detectores disponibles en este navegador.':'Solo se han revisado los metadatos.'} ${notes.map(esc).join(' ')}</p><p class="mini-note">${locationNote} Human no identifica a las personas. Las coincidencias de escena son orientativas y no identifican direcciones ni sitios exactos.</p>`
 }
 function detectionsSummary(cloud,signals) {
   if(cloud?.objects?.length) return 'Se analizaron objetos visibles, pero no aparecieron señales directas de texto privado o metadatos sensibles. Revisa los objetos listados antes de compartir.';
@@ -677,9 +679,73 @@ const themeToggle=document.getElementById('themeToggle'),accentColor=document.ge
 // Traduccions dels elements identificats amb data-i18n.
 const i18n= {
   brand: {
-    ca:'OversharingUtils <b>// privacitat augmentada</b>',
-    en:'OversharingUtils <b>// privacy awareness</b>'
+    ca:'OversharingUtils <b>// edició digital</b>',
+    en:'OversharingUtils <b>// digital edition</b>'
   },
+  homeBtn: {
+    ca:'Inici',
+    en:'Home'
+  },
+  editorialBtn: {
+    ca:'Oversharing',
+    en:'Oversharing'
+  },
+  labBtn: {
+    ca:'Escàner',
+    en:'Scanner'
+  },
+  editorialPageLabel: { ca:'02 · Oversharing', en:'02 · Oversharing' },
+  labPageLabel: { ca:'03 · Escàner IA', en:'03 · AI Scanner' },
+  srv1Link: { ca:'01 · Escàner →', en:'01 · Scanner →' },
+  srv2Link: { ca:'02 · Oversharing →', en:'02 · Oversharing →' },
+  languageSettingsTitle: { ca:'Idioma', en:'Language' },
+  languageSettingsSub: { ca:'Tria l’idioma de la interfície.', en:'Choose the interface language.' },
+  languageSettingsLabel: { ca:'Idioma de la interfície', en:'Interface language' },
+  pluginsBtn: {
+    ca:'Plugins',
+    en:'Plugins'
+  },
+  pluginsTabExtensions: {
+    ca:'Extensions',
+    en:'Extensions'
+  },
+  pluginsTabThemes: {
+    ca:'Temes i Personalització',
+    en:'Themes & Customization'
+  },
+  expMenuLabel: { ca:'Índex', en:'Index' },
+  expPagesLabel: { ca:'Pàgines', en:'Pages' },
+  expQuickActions: { ca:'Accions ràpides', en:'Quick actions' },
+  drawerHeading: { ca:'Aparença', en:'Appearance' },
+  servicesTitle: { ca:'Capacitats de l’<em>ecosistema</em>', en:'Platform <em>capabilities</em>' },
+  servicesSub: { ca:'Eines modulars dissenyades per aprendre, inspeccionar i protegir la teva identitat digital.', en:'Modular tools built to learn, inspect, and protect your digital identity.' },
+  srv1Title: { ca:'Inspecció Visual Local', en:'Local Visual Inspection' },
+  srv1Desc: { ca:'Detecta rostres, objectes, escenes, text OCR i coordenades GPS al teu dispositiu sense pujar la foto.', en:'Detect faces, objects, scenes, OCR text, and GPS coordinates locally on your device.' },
+  srv2Title: { ca:'Oversharing i casos AEPD', en:'Oversharing & AEPD cases' },
+  srv2Desc: { ca:'Reportatges breus sobre oversharing, suplantació i simulador interactiu de galetes.', en:'Concise articles on oversharing, impersonation, and an interactive cookie simulator.' },
+  srv3Title: { ca:'Plugins', en:'Plugins' },
+  srv3Desc: { ca:'9 extensions per perill (Sharenting, Grooming, Ciberassetjament, Phishing…) + Personalització completa (Temes Advanced/Extreme, JSON).', en:'9 threat extensions (Sharenting, Grooming, Cyberbullying, Phishing…) + Full customization (Advanced/Extreme Themes, JSON).' },
+  srv4Title: { ca:'Estudi de Temes', en:'Theme Studio' },
+  srv4Desc: { ca:'Personalització Advanced i Extreme estil Monkeytype: desa, comparteix per enllaç i importa temes.', en:'Monkeytype-inspired Advanced & Extreme customization: save, share by link, and import themes.' },
+  stat1Title: { ca:'Bytes enviats per defecte', en:'Bytes uploaded by default' },
+  stat1Sub: { ca:'L’anàlisi d’imatges passa 100% al teu navegador.', en:'Image analysis runs 100% in your browser.' },
+  stat2Title: { ca:'Plugins disponibles', en:'Plugins available' },
+  stat2Sub: { ca:'9 extensions per perill + Personalització completa (Temes).', en:'9 threat extensions + Full customization (Themes).' },
+  stat3Title: { ca:'Motors locals', en:'Local engines' },
+  stat3Sub: { ca:'Human, DETR, CLIP i Tesseract OCR + lector EXIF.', en:'Human, DETR, CLIP & Tesseract OCR + EXIF reader.' },
+  stat4Title: { ca:'Idiomes natius', en:'Native languages' },
+  stat4Sub: { ca:'Castellà, Català i English en temps real.', en:'Spanish, Catalan, and English in real time.' },
+  scenariosTitle: { ca:'Escenaris <em>il·lustratius</em>', en:'Illustrative <em>scenarios</em>' },
+  scenariosDisclaimer: {
+    ca:'Aquests escenaris són ficticis i s’han creat per explicar riscos habituals; no són testimonis ni casos documentats.',
+    en:'These scenarios are fictional and were created to explain common risks; they are not testimonials or documented cases.'
+  },
+  settingsEyebrow: { ca:'[ estudi estil monkeytype · nivells advanced i extreme ]', en:'[ monkeytype-style studio · advanced & extreme levels ]' },
+  settingsPageTitle: { ca:'Estudi de <span class="editorial-italic">personalització</span>', en:'Customization <span class="editorial-italic">studio</span>' },
+  settingsPageSub: { ca:'Modifica colors, tipografies, geometria, efectes i crea els teus propis temes compartibles.', en:'Customize colors, fonts, geometry, effects, and build shareable custom themes.' },
+  footerTagline: { ca:'Projecte educatiu de Sergi + Hugo · Privacitat digital, anàlisi local i identitat visual personalitzable.', en:'Educational project by Sergi + Hugo · Digital privacy, local analysis & customizable interface.' },
+  footerNavTitle: { ca:'Pàgines', en:'Pages' },
+  footerHelpTitle: { ca:'Ajuda oficial', en:'Official support' },
   localAiIntro:{ca:'En triar una imatge, en revisem les metadades. Prem el botó per iniciar l’anàlisi visual local.',en:'When you choose an image, we check its metadata. Press the button to start the local visual analysis.'},
   advancedOptionsTitle:{ca:'Opcions avançades',en:'Advanced options'},
   localAiButton:{ca:'[ Inicia l’anàlisi visual local ]',en:'[ Start local visual analysis ]'},
@@ -707,12 +773,12 @@ const i18n= {
     en:'Learn what information you share, what cookies store, and what a website can see about your browser.'
   },
   tryFilter: {
-    ca:'Prova el filtre →',
-    en:'Try the checker →'
+    ca:'Obrir l’escàner →',
+    en:'Open scanner →'
   },
   learnCookies: {
-    ca:'Veure les galetes',
-    en:'Explore cookies'
+    ca:'Llegir sobre l’oversharing',
+    en:'Read about oversharing'
   },
   nav: {
     ca:'NAVEGACIÓ',
@@ -751,12 +817,12 @@ const i18n= {
     en:'Institutional sources and first-hand journalism consulted for this page.'
   },
   tryFilter: {
-    ca:'Prova el filtre →',
-    en:'Try the checker →'
+    ca:'Obrir l’escàner →',
+    en:'Open scanner →'
   },
   learnCookies: {
-    ca:'Veure les galetes',
-    en:'Explore cookies'
+    ca:'Llegir sobre l’oversharing',
+    en:'Read about oversharing'
   },
   imageTitle: {
     ca:'Revisió de privacitat // revisa la imatge',
@@ -1035,7 +1101,8 @@ function setLang(lang) {
   });
   setPref('filtro-lang',lang);
   if(document.body.classList.contains('light'))themeToggle.textContent=lang==='ca'?'☾ FOSC':lang==='en'?'☾ DARK':'☾ OSCURO';
-  else themeToggle.textContent=lang==='ca'?'☼ CLAR':lang==='en'?'☼ LIGHT':'☼ CLARO'
+  else themeToggle.textContent=lang==='ca'?'☼ CLAR':lang==='en'?'☼ LIGHT':'☼ CLARO';
+  if(typeof refreshExtensionsUi==='function')refreshExtensionsUi();
 }
 langSelect.value=getPref('filtro-lang','es');
 langSelect.addEventListener('change',()=>setLang(langSelect.value));
@@ -1043,19 +1110,15 @@ setLang(langSelect.value);
 function setTheme(mode) {
   document.body.classList.toggle('light',mode==='light');
   document.documentElement.dataset.theme=mode;
-  themeToggle.textContent=mode==='light'?(langSelect.value==='ca'?'☾ FOSC':langSelect.value==='en'?'☾ DARK':'☾ OSCURO'):(langSelect.value==='ca'?'☼ CLAR':langSelect.value==='en'?'☼ LIGHT':'☼ CLARO');
-  setPref('filtro-theme',mode)
+  setPref('filtro-theme',mode);
+  if(typeof syncExtensionAccent==='function')syncExtensionAccent();
 }
-themeToggle.addEventListener('click',()=>setTheme(document.body.classList.contains('light')?'dark':'light'));
-setTheme(getPref('filtro-theme','light'));
-accentColor.value=getPref('filtro-accent','#b5ff6a');
-function applyAccent(color) {
+let customAccentOverride=false;
+function applyAccent(color,{persistCustom=false}={}) {
+  if(persistCustom)customAccentOverride=true;
   document.documentElement.style.setProperty('--green',color);
   document.documentElement.style.setProperty('--mint',color);
-  setPref('filtro-accent',color)
 }
-accentColor.addEventListener('input',()=>applyAccent(accentColor.value));
-applyAccent(accentColor.value);
 // Animacions que es repeteixen en entrar i sortir de la pantalla en desplaçar-se.
 const revealTargets=document.querySelectorAll('.hero-copy,.hero-terminal,.side,.section-head,.card,.case,.step,.tracking-demo,.image-grid,.visual-check,.sources a');
 if('IntersectionObserver'in window) {
@@ -1326,12 +1389,12 @@ addEventListener('scroll',updateReadingProgress, {
 addEventListener('resize',updateReadingProgress);
 updateReadingProgress();
 // Marca la secció que ocupa el punt mig de la zona visible.
-const pageSections=[...document.querySelectorAll('main section[id]')];
 function updateActiveSection() {
+  const pageSections=[...document.querySelectorAll('main section[id]')].filter(section=>!section.hidden);
+  if(!pageSections.length)return;
   const marker=innerHeight*0.5;
   let current=pageSections[0];
   pageSections.forEach(section=> {
-    if(section.hidden)return;
     if(section.getBoundingClientRect().top<=marker)current=section
   });
   document.querySelectorAll('.side a.active').forEach(link=>link.classList.remove('active'));
@@ -1356,19 +1419,19 @@ function updateKidsModeStatus() {
 }
 function setKidsMode(active) {
   document.body.classList.toggle('kids-mode',active);
-  kidsSection.hidden=!active;
   kidsModeButton.setAttribute('aria-pressed',String(active));
   kidsModeButton.textContent=active?'Kids Mode ✓':'Kids Mode';
   updateKidsModeStatus();
-  if(active)kidsSection.scrollIntoView( {
-    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'
-  });
-  else document.querySelector('#oversharing').scrollIntoView( {
-    behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'
-  })
+  if(window.OversharingRouter){
+    window.OversharingRouter.go(active?'kids':'home');
+  }
 }
-kidsModeButton.addEventListener('click',()=>setKidsMode(!document.body.classList.contains('kids-mode')));
-document.querySelector('.kids-link').addEventListener('click',event=> {
+kidsModeButton.addEventListener('click',()=> {
+  const extView=document.getElementById('pluginsPageView');
+  if(extView&&!extView.hidden)return;
+  setKidsMode(!document.body.classList.contains('kids-mode'));
+});
+document.querySelector('.kids-link')?.addEventListener('click',event=> {
   event.preventDefault(); setKidsMode(true)
 });
 if(location.hash==='#kids-mode')setKidsMode(true);
@@ -1515,3 +1578,1026 @@ langSelect.addEventListener('change',()=>{
   updateKidsModeStatus();
 });
 renderKidsQuiz();
+
+// Sistema d'extensions opcionals per problema (Sharenting, Grooming, Ciberacoso, Sextorsió, Phishing...).
+var lastImageScanContext = null;
+var refreshExtensionsUi = null;
+var syncExtensionAccent = null;
+var renderImageExtensionInsights = null;
+
+(function initExtensionSystem() {
+  const navHomeBtn = document.getElementById('navHomeBtn');
+  const pluginsToggle = document.getElementById('pluginsToggle');
+  const basePageView = document.getElementById('basePageView');
+  // Plugins page tabs
+  const pluginsTabs = document.getElementById('pluginsTabs');
+  const pluginsTabExtensions = document.getElementById('pluginsExtensionsPanel');
+  const pluginsTabThemes = document.getElementById('pluginsThemesPanel');
+  // Extensions hub elements (inside plugins page)
+  const pluginsExtHubTabs = document.getElementById('pluginsExtHubTabs');
+  const pluginsExtCatalogPanel = document.getElementById('pluginsExtCatalogPanel');
+  const pluginsExtDetailView = document.getElementById('pluginsExtDetailView');
+  const pluginsHubHero = document.getElementById('pluginsHubHero');
+  // Legacy aliases for backward compat
+  const extHubHero = pluginsHubHero;
+  const extHubTabs = pluginsExtHubTabs;
+  const extCatalogPanel = pluginsExtCatalogPanel;
+  const extDetailView = pluginsExtDetailView;
+  const activeBanner = document.getElementById('activeExtensionBanner');
+  const extensionSourcesGroup = document.getElementById('extensionSourcesGroup');
+  const kidsExtensionTip = document.getElementById('kidsExtensionTip');
+  const headerStatusText = document.getElementById('headerStatusText');
+  const heroExtAction = document.getElementById('heroExtAction');
+  const consoleExtTip = document.getElementById('consoleExtTip');
+  const brandTitleEl = document.querySelector('.brand-title');
+  const heroEyebrowEl = document.querySelector('#pageHome .hero-copy .eyebrow');
+  const heroTitleEl = document.querySelector('#pageHome .hero-copy h1');
+  const heroDescEl = document.querySelector('#pageHome .hero-copy > p');
+  const consoleBadgeEl = document.querySelector('#pageHome .demo-tag');
+
+  let registryModule = null;
+  let enabledIds = [];
+  let activeThemeId = 'none';
+  let currentView = 'home'; // 'home' | 'plugins'
+  let viewingExtId = null;  // null = catálogo; id = página completa de esa extensión
+  let catalogFilter = 'all';
+  let extKidsOpen = new Set();
+
+  try {
+    const savedEnabled = JSON.parse(getPref('filtro-extensions', '[]'));
+    if (Array.isArray(savedEnabled)) enabledIds = savedEnabled.filter(x => typeof x === 'string');
+  } catch (e) {}
+  activeThemeId = getPref('filtro-ext-theme', 'none');
+
+  function getLang() {
+    const v = langSelect?.value || 'es';
+    return ['es', 'ca', 'en'].includes(v) ? v : 'es';
+  }
+
+  function pickText(obj, lang = getLang()) {
+    if (!obj) return '';
+    if (typeof obj === 'string') return obj;
+    return obj[lang] || obj.es || obj.en || obj.ca || '';
+  }
+
+  function saveState() {
+    setPref('filtro-extensions', JSON.stringify(enabledIds));
+    setPref('filtro-ext-theme', activeThemeId);
+  }
+
+  function applyThemeAccent() {
+    if (!registryModule) return;
+    const ext = activeThemeId !== 'none' ? registryModule.getExtension(activeThemeId) : null;
+    if (ext && !customAccentOverride) {
+      document.documentElement.style.removeProperty('--green');
+      document.documentElement.style.removeProperty('--mint');
+      const isLight = document.documentElement.dataset.theme === 'light';
+      const sig = isLight ? ext.accentLight : ext.accentDark;
+      if (sig) accentColor.value = sig;
+    } else if (!ext) {
+      if (window.OversharingThemeEngine) {
+        window.OversharingThemeEngine.applyToDocument();
+      }
+    }
+  }
+
+  syncExtensionAccent = applyThemeAccent;
+
+  function applyVisualAppearance() {
+    if (!registryModule) return;
+    const lang = getLang();
+    const ext = activeThemeId !== 'none' && enabledIds.includes(activeThemeId)
+      ? registryModule.getExtension(activeThemeId)
+      : null;
+
+    if (!ext) {
+      delete document.documentElement.dataset.extension;
+      if (headerStatusText) {
+        headerStatusText.textContent = lang === 'ca' ? 'SISTEMA ACTIU' : lang === 'en' ? 'SYSTEM ACTIVE' : 'SISTEMA ACTIVO';
+      }
+      if (heroExtAction) heroExtAction.hidden = true;
+      if (consoleExtTip) consoleExtTip.hidden = true;
+      transNodes.forEach(([el, original]) => {
+        const key = el.dataset.i18n;
+        el.innerHTML = lang === 'es' ? original : (i18n[key]?.[lang] || original);
+      });
+    } else {
+      document.documentElement.dataset.extension = ext.id;
+      const t = ext.theme || {};
+      if (brandTitleEl && t.brandSub) {
+        brandTitleEl.innerHTML = `OversharingUtils <b>${esc(pickText(t.brandSub, lang))}</b>`;
+      }
+      if (headerStatusText && t.statusTag) {
+        headerStatusText.textContent = pickText(t.statusTag, lang);
+      }
+      if (heroEyebrowEl && t.eyebrow) heroEyebrowEl.textContent = pickText(t.eyebrow, lang);
+      if (heroTitleEl && t.heroTitle) heroTitleEl.innerHTML = pickText(t.heroTitle, lang);
+      if (heroDescEl && t.heroDesc) heroDescEl.textContent = pickText(t.heroDesc, lang);
+      if (heroExtAction && t.heroAction) {
+        heroExtAction.hidden = false;
+        heroExtAction.textContent = pickText(t.heroAction, lang);
+      }
+      if (consoleBadgeEl && t.consoleTag) consoleBadgeEl.textContent = pickText(t.consoleTag, lang);
+      if (consoleExtTip && t.consoleTip) {
+        consoleExtTip.hidden = false;
+        consoleExtTip.textContent = pickText(t.consoleTip, lang);
+      }
+    }
+    applyThemeAccent();
+  }
+
+  function renderHeaderSwitch() {
+    if (!registryModule) return;
+    const lang = getLang();
+    const copy = registryModule.extensionManagerCopy[lang] || registryModule.extensionManagerCopy.es;
+    const count = enabledIds.length;
+    if (pluginsToggle) {
+      pluginsToggle.textContent = count > 0 ? `${copy.buttonLabel} (${count})` : copy.buttonLabel;
+      pluginsToggle.classList.toggle('has-active', count > 0);
+    }
+    document.querySelectorAll('.main-nav .nav-link[data-nav-page]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.navPage === currentView);
+    });
+    document.querySelectorAll('[data-page-view]').forEach(el => {
+      el.hidden = el.dataset.pageView !== currentView;
+    });
+  }
+
+  function switchPluginsTab(tab) {
+    const target = tab.dataset.pluginsTab;
+    if (!target) return;
+    document.querySelectorAll('.plugins-tab').forEach(btn => {
+      const isActive = btn.dataset.pluginsTab === target;
+      btn.classList.toggle('active', isActive);
+      btn.setAttribute('aria-selected', String(isActive));
+    });
+    if (pluginsTabExtensions) pluginsTabExtensions.hidden = target !== 'extensions';
+    if (pluginsTabThemes) pluginsTabThemes.hidden = target !== 'themes';
+    if (target === 'extensions') {
+      renderHubHeroAndTabs();
+      renderCatalog();
+      renderDetailView();
+    }
+  }
+
+  // Initialize plugins tabs
+  pluginsTabs?.querySelectorAll('.plugins-tab').forEach(tab => {
+    tab.addEventListener('click', () => switchPluginsTab(tab));
+  });
+
+  function renderBanner() {
+    if (!activeBanner || !registryModule) return;
+    const lang = getLang();
+    const copy = registryModule.extensionManagerCopy[lang] || registryModule.extensionManagerCopy.es;
+    const enabledExts = enabledIds.map(id => registryModule.getExtension(id)).filter(Boolean);
+    const themeExt = activeThemeId !== 'none' ? registryModule.getExtension(activeThemeId) : null;
+
+    if (!enabledExts.length && !themeExt) {
+      activeBanner.hidden = true;
+      activeBanner.replaceChildren();
+      return;
+    }
+
+    activeBanner.hidden = false;
+    activeBanner.innerHTML = `
+      <div class="ext-banner-info">
+        ${themeExt ? `<span class="chip ok">${esc(copy.bannerLabel)}: ${esc(pickText(themeExt.meta.name, lang))}</span>` : ''}
+        <span><strong>${esc(copy.bannerEnabled)}</strong> ${enabledExts.map(e => esc(pickText(e.meta.name, lang))).join(', ')}</span>
+      </div>
+      <div class="ext-banner-actions">
+        ${themeExt ? `<button type="button" class="smallbtn" data-ext-action="reset-theme">${esc(copy.bannerResetTheme)}</button>` : ''}
+        <button type="button" class="smallbtn" data-ext-action="open-hub">${esc(copy.bannerManage)}</button>
+      </div>
+    `;
+    activeBanner.querySelector('[data-ext-action="reset-theme"]')?.addEventListener('click', () => {
+      activeThemeId = 'none';
+      saveState();
+      renderAll();
+    });
+    activeBanner.querySelector('[data-ext-action="open-hub"]')?.addEventListener('click', () => {
+      openPluginsPage(null);
+    });
+  }
+
+  function renderExtensionKidsMode(mount, ext, lang, copy) {
+    const km = ext.kidsMode;
+    if (!km) return;
+    const isOpen = extKidsOpen.has(ext.id);
+    const cardsHtml = (km.cards || []).map((c, idx) => `
+      <article class="kids-card">
+        <span class="kids-icon">${idx === 0 ? '★' : idx === 1 ? '◉' : '✋'}</span>
+        <h3>${esc(pickText(c.title, lang))}</h3>
+        <p>${esc(pickText(c.text, lang))}</p>
+      </article>
+    `).join('');
+
+    mount.innerHTML = `
+      <div class="panel">
+        <div class="section-head">
+          <span class="num">06</span>
+          <div style="flex:1;min-width:0">
+            <div class="ext-kids-header-row">
+              <h2>Kids Mode · ${esc(pickText(ext.meta.name, lang))}</h2>
+              <button type="button" class="smallbtn ${isOpen ? 'active' : ''}" data-ext-kids-toggle>${esc(isOpen ? copy.kidsToggleOn : copy.kidsToggleOff)}</button>
+            </div>
+            <p>${esc(pickText(km.intro, lang))}</p>
+          </div>
+        </div>
+        <div class="ext-kids-body" ${isOpen ? '' : 'hidden'}>
+          <div class="kids-welcome">
+            <span class="kids-spark">✦</span>
+            <div>
+              <strong>${esc(pickText(km.welcomeTitle, lang))}</strong>
+              <p>${esc(pickText(km.welcomeText, lang))}</p>
+            </div>
+          </div>
+          <div class="kids-cards">${cardsHtml}</div>
+          <div class="kids-quiz" data-ext-quiz>
+            <div class="terminal-label">✦ MINI RETO · ${esc(pickText(ext.meta.name, lang))}</div>
+            <p class="quiz-question" data-q-text></p>
+            <div class="quiz-progress">
+              <span data-q-progress-label></span>
+              <progress data-q-progress max="${(km.quiz || []).length}" value="1"></progress>
+            </div>
+            <div class="quiz-options" data-q-options></div>
+            <div class="quiz-controls">
+              <button type="button" class="smallbtn" data-q-back disabled>${esc(copy.kidsQuizBack)}</button>
+              <button type="button" class="btn" data-q-next disabled>${esc(copy.kidsQuizNext)}</button>
+              <button type="button" class="smallbtn" data-q-reset hidden>${esc(copy.kidsQuizRestart)}</button>
+            </div>
+            <div class="quiz-feedback" data-q-feedback></div>
+          </div>
+          <p class="kids-reminder">${esc(pickText(km.reminder, lang))}</p>
+        </div>
+      </div>
+    `;
+
+    mount.querySelector('[data-ext-kids-toggle]')?.addEventListener('click', () => {
+      if (extKidsOpen.has(ext.id)) extKidsOpen.delete(ext.id);
+      else extKidsOpen.add(ext.id);
+      renderExtensionKidsMode(mount, ext, lang, copy);
+    });
+
+    if (!km.quiz?.length) return;
+    let qIdx = 0;
+    let qAns = [];
+    let qDone = false;
+
+    const qText = mount.querySelector('[data-q-text]');
+    const qProg = mount.querySelector('[data-q-progress]');
+    const qProgLabel = mount.querySelector('[data-q-progress-label]');
+    const qOpts = mount.querySelector('[data-q-options]');
+    const qBack = mount.querySelector('[data-q-back]');
+    const qNext = mount.querySelector('[data-q-next]');
+    const qReset = mount.querySelector('[data-q-reset]');
+    const qFeedback = mount.querySelector('[data-q-feedback]');
+
+    function drawQuiz() {
+      qFeedback.textContent = '';
+      qFeedback.className = 'quiz-feedback';
+      if (qDone) {
+        const totalScore = qAns.reduce((sum, ans, i) => sum + (km.quiz[i].scores?.[ans] || 0), 0);
+        const title = totalScore >= 3 ? copy.kidsStopTitle : totalScore > 0 ? copy.kidsPauseTitle : copy.kidsOkTitle;
+        const body = totalScore >= 3 ? copy.kidsStopText : totalScore > 0 ? copy.kidsPauseText : copy.kidsOkText;
+        qText.textContent = title;
+        qFeedback.textContent = body;
+        qFeedback.classList.add(totalScore >= 3 ? 'quiz-result-stop' : totalScore > 0 ? 'quiz-result-pause' : 'quiz-result-review');
+        qProg.hidden = true;
+        qProgLabel.hidden = true;
+        qOpts.hidden = true;
+        qBack.hidden = true;
+        qNext.hidden = true;
+        qReset.hidden = false;
+        return;
+      }
+      const item = km.quiz[qIdx];
+      const answers = item.answers?.[lang] || item.answers?.es || [];
+      const selected = qAns[qIdx];
+      qText.textContent = pickText(item.text, lang);
+      qProg.hidden = false;
+      qProgLabel.hidden = false;
+      qProg.value = qIdx + 1;
+      qProgLabel.textContent = copy.kidsQuizProgress.replace('{n}', String(qIdx + 1)).replace('{total}', String(km.quiz.length));
+      qOpts.hidden = false;
+      qOpts.replaceChildren();
+      answers.forEach((ansText, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-choice' + (selected === idx ? ' selected-answer' : '');
+        btn.setAttribute('aria-pressed', String(selected === idx));
+        btn.textContent = ansText;
+        btn.addEventListener('click', () => {
+          qAns[qIdx] = idx;
+          qOpts.querySelectorAll('.quiz-choice').forEach((b, bi) => {
+            b.classList.toggle('selected-answer', bi === idx);
+            b.setAttribute('aria-pressed', String(bi === idx));
+          });
+          qNext.disabled = false;
+        });
+        qOpts.append(btn);
+      });
+      qBack.hidden = false;
+      qBack.disabled = qIdx === 0;
+      qNext.hidden = false;
+      qNext.textContent = qIdx === km.quiz.length - 1 ? copy.kidsQuizFinish : copy.kidsQuizNext;
+      qNext.disabled = selected === undefined;
+      qReset.hidden = true;
+    }
+
+    qBack.addEventListener('click', () => { if (qIdx > 0) { qIdx--; drawQuiz(); } });
+    qNext.addEventListener('click', () => {
+      if (qIdx < km.quiz.length - 1) { qIdx++; drawQuiz(); }
+      else { qDone = true; drawQuiz(); }
+    });
+    qReset.addEventListener('click', () => { qIdx = 0; qAns = []; qDone = false; drawQuiz(); });
+    drawQuiz();
+  }
+
+  function renderHubHeroAndTabs() {
+    if (!extHubHero || !extHubTabs || !registryModule) return;
+    const lang = getLang();
+    const copy = registryModule.extensionManagerCopy[lang] || registryModule.extensionManagerCopy.es;
+    const allExts = registryModule.getAllExtensions();
+    const currentExt = viewingExtId ? registryModule.getExtension(viewingExtId) : null;
+
+    if (currentExt) {
+      const t = currentExt.theme || {};
+      const isThemed = activeThemeId === currentExt.id;
+      const isEnabled = enabledIds.includes(currentExt.id);
+      extHubHero.innerHTML = `
+        <div class="eyebrow">${esc(pickText(t.eyebrow || currentExt.section.badge, lang))}</div>
+        <h1>${pickText(t.heroTitle, lang) || esc(pickText(currentExt.meta.name, lang))}</h1>
+        <p>${esc(pickText(t.heroDesc || currentExt.section.subtitle, lang))}</p>
+        <div class="ext-hub-hero-actions">
+          <button type="button" class="btn" data-hub-action="theme">${esc(isThemed ? copy.sectionThemeActive : copy.sectionThemeApply)}</button>
+          <button type="button" class="btn alt" data-hub-action="toggle">${esc(isEnabled ? copy.disableBtn : copy.enableBtn)}</button>
+          <button type="button" class="btn alt" data-hub-action="catalog">${esc(copy.backToCatalog)}</button>
+        </div>
+      `;
+      extHubHero.querySelector('[data-hub-action="theme"]')?.addEventListener('click', () => activateExtensionTheme(currentExt.id));
+      extHubHero.querySelector('[data-hub-action="toggle"]')?.addEventListener('click', () => toggleExtension(currentExt.id));
+      extHubHero.querySelector('[data-hub-action="catalog"]')?.addEventListener('click', () => openPluginsPage(null));
+    } else {
+      extHubHero.innerHTML = `
+        <div class="eyebrow">${esc(copy.hubEyebrow)}</div>
+        <h1>${esc(copy.hubTitle)}</h1>
+        <p>${esc(copy.hubSubtitle)}</p>
+        <div class="ext-hub-hero-actions">
+          <button type="button" class="btn alt" data-hub-action="home">${esc(copy.backToHome)}</button>
+          ${enabledIds.length ? `<button type="button" class="btn alt" data-hub-action="reset-all">${esc(copy.resetAll)}</button>` : ''}
+        </div>
+      `;
+      extHubHero.querySelector('[data-hub-action="home"]')?.addEventListener('click', () => switchMainView('home'));
+      extHubHero.querySelector('[data-hub-action="reset-all"]')?.addEventListener('click', () => {
+        enabledIds = [];
+        activeThemeId = 'none';
+        saveState();
+        renderAll();
+      });
+    }
+
+    extHubTabs.replaceChildren();
+    const catTab = document.createElement('button');
+    catTab.type = 'button';
+    catTab.className = 'ext-hub-tab' + (!viewingExtId ? ' is-current' : '');
+    catTab.textContent = copy.catalogTab;
+    catTab.addEventListener('click', () => openPluginsPage(null));
+    extHubTabs.append(catTab);
+
+    allExts.filter(ext => enabledIds.includes(ext.id)).forEach(ext => {
+      const tab = document.createElement('button');
+      tab.type = 'button';
+      tab.className = 'ext-hub-tab' + (viewingExtId === ext.id ? ' is-current' : '');
+      const dotColor = document.documentElement.dataset.theme === 'light' ? ext.accentLight : ext.accentDark;
+      tab.innerHTML = `<i class="ext-tab-dot" style="background:${esc(dotColor)}"></i>${esc(pickText(ext.meta.name, lang))} ✓`;
+      tab.addEventListener('click', () => openPluginsPage(ext.id));
+      extHubTabs.append(tab);
+    });
+  }
+
+  function renderCatalog() {
+    if (!extCatalogPanel || !registryModule) return;
+    if (viewingExtId) {
+      extCatalogPanel.hidden = true;
+      return;
+    }
+    extCatalogPanel.hidden = false;
+    const lang = getLang();
+    const copy = registryModule.extensionManagerCopy[lang] || registryModule.extensionManagerCopy.es;
+    const allExts = registryModule.getAllExtensions();
+
+    const cats = {
+      es: [['all', 'Todas'], ['child', 'Infancia y protección'], ['social', 'Convivencia'], ['fraud', 'Fraude y bulos'], ['privacy', 'Huella y bienestar']],
+      ca: [['all', 'Totes'], ['child', 'Infància i protecció'], ['social', 'Convivència'], ['fraud', 'Frau i rumors'], ['privacy', 'Empremta i benestar']],
+      en: [['all', 'All'], ['child', 'Child safety'], ['social', 'Social & abuse'], ['fraud', 'Scams & hoaxes'], ['privacy', 'Footprint & wellbeing']]
+    }[lang] || [];
+
+    const catMap = {
+      sharenting: 'child',
+      grooming: 'child',
+      ciberacoso: 'social',
+      sextorsion: 'social',
+      suplantacion: 'fraud',
+      desinformacion: 'fraud',
+      estafas_compras: 'fraud',
+      adiccion: 'privacy',
+      huella_doxing: 'privacy'
+    };
+
+    const filtered = catalogFilter === 'all' ? allExts : allExts.filter(e => (catMap[e.id] || 'privacy') === catalogFilter);
+
+    extCatalogPanel.innerHTML = `
+      <div class="ext-manager-head">
+        <div>
+          <div class="terminal-label">$ extensions.catalog // ${allExts.length} módulos</div>
+          <h2>${esc(copy.hubTitle)}</h2>
+        </div>
+        <div class="ext-manager-actions">
+          <button type="button" class="smallbtn ${activeThemeId === 'none' ? 'active' : ''}" data-ext-action="base-theme">${esc(copy.themeBase)}</button>
+          <button type="button" class="smallbtn" data-ext-action="disable-all" ${enabledIds.length ? '' : 'disabled'}>${esc(copy.resetAll)}</button>
+        </div>
+      </div>
+      <div class="ext-filter-pills">
+        ${cats.map(([cid, cname]) => `<button type="button" class="smallbtn ${catalogFilter === cid ? 'active' : ''}" data-cat="${esc(cid)}">${esc(cname)}</button>`).join('')}
+      </div>
+      <div class="extension-grid"></div>
+      <div class="ext-api-note"><strong>${esc(copy.apiNoteTitle)}:</strong> ${esc(copy.apiNoteText)}</div>
+    `;
+
+    extCatalogPanel.querySelectorAll('[data-cat]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        catalogFilter = btn.dataset.cat;
+        renderCatalog();
+      });
+    });
+
+    const grid = extCatalogPanel.querySelector('.extension-grid');
+    filtered.forEach(ext => {
+      const isEnabled = enabledIds.includes(ext.id);
+      const isThemed = activeThemeId === ext.id;
+      const card = document.createElement('article');
+      card.className = `extension-card${isEnabled ? ' is-enabled' : ' is-locked'}${isThemed ? ' is-themed' : ''}`;
+      const dotColor = document.documentElement.dataset.theme === 'light' ? ext.accentLight : ext.accentDark;
+      card.innerHTML = `
+        <div>
+          <div class="ext-card-top">
+            <span class="ext-card-id"><i class="ext-dot" style="background:${esc(dotColor)}"></i>${esc(pickText(ext.meta.name, lang))}</span>
+            <span class="ext-card-tag">${esc(pickText(ext.meta.tag, lang))}</span>
+          </div>
+          <p style="margin-top:8px">${esc(pickText(ext.meta.shortDesc, lang))}</p>
+          ${isEnabled ? '' : `<p class="ext-locked-hint">${esc(copy.lockedHint)}</p>`}
+        </div>
+        <div class="ext-card-controls">
+          <button type="button" class="smallbtn ${isEnabled ? 'active' : ''}" data-toggle-ext="${esc(ext.id)}">${esc(isEnabled ? copy.disableBtn : copy.enableBtn)}</button>
+          <button type="button" class="smallbtn ${isEnabled ? 'active' : ''}" data-open-ext="${esc(ext.id)}" ${isEnabled ? '' : 'disabled'}>${esc(copy.openPageBtn)} →</button>
+          <button type="button" class="smallbtn ${isThemed ? 'active' : ''}" data-theme-ext="${esc(ext.id)}" ${isEnabled ? '' : 'disabled'}>${esc(isThemed ? copy.activeThemeBadge : copy.applyThemeBtn)}</button>
+        </div>
+      `;
+      card.querySelector('[data-toggle-ext]').addEventListener('click', () => toggleExtension(ext.id));
+      card.querySelector('[data-open-ext]').addEventListener('click', () => { if (isEnabled) openPluginsPage(ext.id); });
+      card.querySelector('[data-theme-ext]').addEventListener('click', () => { if (isEnabled) activateExtensionTheme(ext.id); });
+      grid.append(card);
+    });
+
+    extCatalogPanel.querySelector('[data-ext-action="base-theme"]')?.addEventListener('click', () => {
+      activeThemeId = 'none';
+      saveState();
+      renderAll();
+    });
+    extCatalogPanel.querySelector('[data-ext-action="disable-all"]')?.addEventListener('click', () => {
+      enabledIds = [];
+      activeThemeId = 'none';
+      viewingExtId = null;
+      saveState();
+      renderAll();
+    });
+  }
+
+  function renderDetailView() {
+    if (!extDetailView || !registryModule) return;
+    const ext = viewingExtId ? registryModule.getExtension(viewingExtId) : null;
+    if (!ext) {
+      extDetailView.hidden = true;
+      extDetailView.replaceChildren();
+      return;
+    }
+    extDetailView.hidden = false;
+    const lang = getLang();
+    const copy = registryModule.extensionManagerCopy[lang] || registryModule.extensionManagerCopy.es;
+    const s = ext.section;
+    const paragraphs = (s.paragraphs?.[lang] || s.paragraphs?.es || []).map(p => `<p>${esc(p)}</p>`).join('');
+    const cardsHtml = (s.cards || []).map(c => `
+      <lumen-card class="card" variant="muted" role="article">
+        <h3>${esc(pickText(c.title, lang))}</h3>
+        ${c.svg || ''}
+        <p>${esc(pickText(c.desc, lang))}</p>
+      </lumen-card>
+    `).join('');
+    const sourcesHtml = (ext.sources || []).map(src => `<a href="${esc(src.url)}" target="_blank" rel="noopener">${esc(pickText(src.label, lang))}</a>`).join('');
+
+    extDetailView.innerHTML = `
+      <div class="layout">
+        <nav class="side" aria-label="${esc(pickText(ext.meta.name, lang))}">
+          <div class="label">${esc(pickText(ext.meta.name, lang))}</div>
+          <a href="#ext-sec-overview">${esc(copy.navOverview)}</a>
+          <a href="#ext-sec-cards">${esc(copy.navCards)}</a>
+          ${s.caseStudy ? `<a href="#ext-sec-case">${esc(copy.navCase)}</a>` : ''}
+          <a href="#ext-sec-tool">${esc(copy.navTool)}</a>
+          <a href="#ext-sec-sources">${esc(copy.navSources)}</a>
+          ${ext.kidsMode ? `<a class="kids-link" href="#ext-sec-kids">${esc(copy.navKids)}</a>` : ''}
+          <div class="ext-detail-side-actions">
+            <button type="button" class="smallbtn" data-detail-analyzer>${esc(copy.goAnalyzer)}</button>
+            <button type="button" class="smallbtn" data-detail-catalog>${esc(copy.backToCatalog)}</button>
+          </div>
+        </nav>
+        <div class="ext-detail-stack">
+          <section id="ext-sec-overview"><div class="panel">
+            <div class="section-head"><span class="num">01</span><div><div class="terminal-label" style="margin-bottom:4px">${esc(pickText(s.badge, lang))}</div><h2>${esc(pickText(s.title, lang))}</h2><p>${esc(pickText(s.subtitle, lang))}</p></div></div>
+            <div class="bodycopy">${paragraphs}</div>
+            ${s.note ? `<div class="note"><strong>${esc(pickText(s.note.label, lang))}</strong> ${esc(pickText(s.note.text, lang))}</div>` : ''}
+          </div></section>
+          <section id="ext-sec-cards"><div class="panel">
+            <div class="section-head"><span class="num">02</span><div><h2>${esc(copy.navCards.replace(/^02 \/ /, ''))}</h2></div></div>
+            <div class="cards">${cardsHtml}</div>
+          </div></section>
+          ${s.caseStudy ? `<section id="ext-sec-case"><div class="panel">
+            <div class="section-head"><span class="num">03</span><div><h2>${esc(copy.navCase.replace(/^03 \/ /, ''))}</h2></div></div>
+            <div class="case"><div class="tag">${esc(pickText(s.caseStudy.tag, lang))}</div><h3>${esc(pickText(s.caseStudy.title, lang))}</h3><p>${esc(pickText(s.caseStudy.body, lang))}</p><a href="${esc(s.caseStudy.linkUrl)}" target="_blank" rel="noopener">${esc(pickText(s.caseStudy.linkText, lang))}</a></div>
+          </div></section>` : ''}
+          <section id="ext-sec-tool"><div class="panel">
+            <div class="section-head"><span class="num">04</span><div><h2>${esc(copy.navTool.replace(/^04 \/ /, ''))}</h2><p>${esc(pickText(ext.toolDesc, lang))}</p></div></div>
+            <div class="ext-tool-box" style="margin-top:0">
+              <div class="terminal-label">${esc(pickText(ext.toolTitle, lang))}</div>
+              <div class="ext-tool-mount"></div>
+            </div>
+          </div></section>
+          <section id="ext-sec-sources"><div class="panel">
+            <div class="section-head"><span class="num">05</span><div><h2>${esc(copy.sourcesHeading)}</h2></div></div>
+            <div class="sources">${sourcesHtml}</div>
+          </div></section>
+          ${ext.kidsMode ? `<section id="ext-sec-kids" class="ext-kids-section"></section>` : ''}
+        </div>
+      </div>
+    `;
+
+    const toolMount = extDetailView.querySelector('.ext-tool-mount');
+    if (toolMount && typeof ext.renderTool === 'function') {
+      ext.renderTool(toolMount, { lang, esc, pickText });
+    }
+    const kidsMount = extDetailView.querySelector('#ext-sec-kids');
+    if (kidsMount && ext.kidsMode) {
+      renderExtensionKidsMode(kidsMount, ext, lang, copy);
+    }
+
+    extDetailView.querySelector('[data-detail-catalog]')?.addEventListener('click', () => openPluginsPage(null));
+    extDetailView.querySelector('[data-detail-analyzer]')?.addEventListener('click', () => {
+      if (!enabledIds.includes(ext.id)) enabledIds = [...enabledIds, ext.id];
+      activeThemeId = ext.id;
+      saveState();
+      switchMainView('lab');
+      document.getElementById('analizador')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    });
+    extDetailView.querySelectorAll('.side a').forEach(a => a.addEventListener('click', e => {
+      const target = extDetailView.querySelector(a.getAttribute('href'));
+      if (target) {
+        e.preventDefault();
+        target.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
+      }
+    }));
+  }
+
+  function renderSourcesAndKids() {
+    if (!registryModule) return;
+    const lang = getLang();
+    const copy = registryModule.extensionManagerCopy[lang] || registryModule.extensionManagerCopy.es;
+    const enabledExts = enabledIds.map(id => registryModule.getExtension(id)).filter(Boolean);
+
+    if (extensionSourcesGroup) {
+      const links = enabledExts.flatMap(ext => (ext.sources || []).map(src => ({
+        label: pickText(src.label, lang),
+        url: src.url
+      })));
+      if (links.length) {
+        extensionSourcesGroup.hidden = false;
+        extensionSourcesGroup.innerHTML = `
+          <h3>${esc(copy.sourcesHeading)}</h3>
+          <div class="sources">${links.map(l => `<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}</div>
+        `;
+      } else {
+        extensionSourcesGroup.hidden = true;
+        extensionSourcesGroup.replaceChildren();
+      }
+    }
+
+    if (kidsExtensionTip) {
+      const tips = enabledExts.map(ext => ext.kidsTip ? pickText(ext.kidsTip, lang) : '').filter(Boolean);
+      if (tips.length) {
+        kidsExtensionTip.hidden = false;
+        kidsExtensionTip.innerHTML = tips.map(t => `<p style="margin:4px 0">${esc(t)}</p>`).join('');
+      } else {
+        kidsExtensionTip.hidden = true;
+        kidsExtensionTip.replaceChildren();
+      }
+    }
+  }
+
+  renderImageExtensionInsights = function (meta, cloud, signals) {
+    if (!registryModule || !enabledIds.length) return '';
+    const lang = getLang();
+    const copy = registryModule.extensionManagerCopy[lang] || registryModule.extensionManagerCopy.es;
+    const enabledExts = enabledIds.map(id => registryModule.getExtension(id)).filter(Boolean);
+    const hasGps = Boolean(meta?.['GPS: coordenadas']);
+    const text = cloud?.ocrText || '';
+    const faceCount = Array.isArray(cloud?.faces) ? cloud.faces.length : 0;
+    const labels = new Set((cloud?.objects || []).map(item => String(item?.label || '').toLowerCase().replace(/[_-]/g, ' ').trim()));
+
+    const results = enabledExts.map(ext => {
+      if (typeof ext.analyzeImage !== 'function') return null;
+      const out = ext.analyzeImage({ meta, cloud, signals, text, labels, faceCount, hasGps, lang });
+      if (!out || !out.findings?.length) return null;
+      return { ext, out };
+    }).filter(Boolean);
+
+    if (!results.length) return '';
+    return `
+      <div class="extension-analyzer-box">
+        <h4>${esc(copy.analyzerHeading)}</h4>
+        ${results.map(({ ext, out }) => `
+          <div class="ext-analyzer-item">
+            <strong class="${esc(out.level || 'caution')}">${esc(pickText(ext.meta.name, lang))}</strong>
+            <ul>${out.findings.map(f => `<li>${esc(f)}</li>`).join('')}</ul>
+            ${out.advice ? `<p class="mini-note">${esc(out.advice)}</p>` : ''}
+          </div>
+        `).join('')}
+      </div>
+    `;
+  };
+
+  function toggleExtension(id) {
+    if (enabledIds.includes(id)) {
+      enabledIds = enabledIds.filter(x => x !== id);
+      if (activeThemeId === id) activeThemeId = 'none';
+      if (viewingExtId === id) viewingExtId = null;
+    } else {
+      enabledIds = [...enabledIds, id];
+      if (activeThemeId === 'none') activeThemeId = id;
+    }
+    saveState();
+    renderAll();
+  }
+
+  function activateExtensionTheme(id) {
+    if (!enabledIds.includes(id)) return;
+    activeThemeId = activeThemeId === id ? 'none' : id;
+    saveState();
+    renderAll();
+  }
+
+  function switchMainView(view) {
+    currentView = view || 'home';
+    document.querySelectorAll('[data-page-view]').forEach(el => {
+      el.hidden = el.dataset.pageView !== currentView;
+    });
+    document.querySelectorAll('.main-nav .nav-link[data-nav-page]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.navPage === currentView);
+    });
+    renderAll();
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+  window.OversharingRouter = { go: switchMainView, current: () => currentView };
+
+  function openPluginsPage(extId = null) {
+    currentView = 'plugins';
+    if (extId && !enabledIds.includes(extId)) {
+      viewingExtId = null;
+    } else {
+      viewingExtId = extId;
+      if (extId) {
+        activeThemeId = extId;
+        saveState();
+      }
+    }
+    renderAll();
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }
+
+  function renderAll() {
+    if (!registryModule) {
+      // Show loading state in plugins hub hero if on plugins page
+      if (currentView === 'plugins' && pluginsHubHero) {
+        const lang = getLang();
+        const loadingText = {
+          es: 'Cargando extensiones…',
+          ca: 'Carregant extensions…',
+          en: 'Loading extensions…'
+        }[lang] || 'Cargando extensiones…';
+        pluginsHubHero.innerHTML = `
+          <div class="eyebrow">[ apartado independiente · extensiones opcionales ]</div>
+          <h1>Extensiones por peligro de la red</h1>
+          <p>Cada extensión funciona como un apartado completo aparte: cambia el aspecto visual, añade su propia guía, laboratorio interactivo, fuentes y su propio Kids Mode.</p>
+          <div class="scan-bar" style="margin-top:20px"><i></i></div>
+          <p style="color:var(--muted);margin-top:12px">${esc(loadingText)}</p>
+        `;
+      }
+      return;
+    }
+
+    // Ensure plugins tab panels are in correct state (extensions visible by default)
+    if (currentView === 'plugins') {
+      const activeTab = pluginsTabs?.querySelector('.plugins-tab.active');
+      const target = activeTab?.dataset?.pluginsTab || 'extensions';
+      if (pluginsTabExtensions) pluginsTabExtensions.hidden = target !== 'extensions';
+      if (pluginsTabThemes) pluginsTabThemes.hidden = target !== 'themes';
+    }
+
+    applyVisualAppearance();
+    renderHeaderSwitch();
+    renderBanner();
+    renderHubHeroAndTabs();
+    renderCatalog();
+    renderDetailView();
+    renderSourcesAndKids();
+    updateActiveSection();
+    if (lastImageScanContext && selectedImage) {
+      scanVisibleContent(currentMetadata, visualResult, imageSelectionVersion);
+    }
+  }
+
+  refreshExtensionsUi = renderAll;
+
+  navHomeBtn?.addEventListener('click', () => switchMainView('home'));
+  heroExtAction?.addEventListener('click', () => {
+    const ext = activeThemeId !== 'none' ? registryModule?.getExtension(activeThemeId) : null;
+    if (ext) openPluginsPage(ext.id);
+    else openPluginsPage(null);
+  });
+
+  // Si estem dins d'una extensió i premem "Kids Mode" a dalt, activa el Kids Mode d'aquella extensió.
+  kidsModeButton?.addEventListener('click', () => {
+    if (currentView === 'plugins' && viewingExtId) {
+      const ext = registryModule?.getExtension(viewingExtId);
+      if (ext?.kidsMode) {
+        extKidsOpen.add(ext.id);
+        renderDetailView();
+        document.getElementById('ext-sec-kids')?.scrollIntoView({
+          behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+          block: 'start'
+        });
+      }
+    }
+  });
+
+  import('./extensions/registry.js?v=4').then(mod => {
+    registryModule = mod;
+    const params = new URLSearchParams(location.search);
+    const urlExts = params.get('ext');
+    if (urlExts) {
+      const requested = urlExts.split(',').map(s => s.trim()).filter(id => mod.getExtension(id));
+      if (requested.length) {
+        enabledIds = [...new Set([...enabledIds, ...requested])];
+        activeThemeId = requested[0];
+        currentView = 'plugins';
+        viewingExtId = requested[0];
+        saveState();
+        // Switch to extensions tab when extension is specified
+        switchPluginsTab({ dataset: { pluginsTab: 'extensions' } });
+      }
+    }
+    enabledIds = enabledIds.filter(id => mod.getExtension(id));
+    if (activeThemeId !== 'none' && !enabledIds.includes(activeThemeId)) {
+      activeThemeId = 'none';
+    }
+
+    window.OversharingExtensions = {
+      register(ext) {
+        mod.registerExtension(ext);
+        renderAll();
+        return ext;
+      },
+      getAll: () => mod.getAllExtensions(),
+      openPage: id => openPluginsPage(id || null),
+      enable(id, { applyTheme = false } = {}) {
+        if (!mod.getExtension(id)) return false;
+        if (!enabledIds.includes(id)) enabledIds = [...enabledIds, id];
+        if (applyTheme) activeThemeId = id;
+        saveState();
+        renderAll();
+        return true;
+      },
+      disable(id) {
+        enabledIds = enabledIds.filter(x => x !== id);
+        if (activeThemeId === id) activeThemeId = 'none';
+        if (viewingExtId === id) viewingExtId = null;
+        saveState();
+        renderAll();
+      },
+      setTheme(id) {
+        if (id === 'none') {
+          activeThemeId = 'none';
+          saveState();
+          renderAll();
+          return true;
+        }
+        if (!mod.getExtension(id) || !enabledIds.includes(id)) return false;
+        activeThemeId = id;
+        saveState();
+        renderAll();
+        return true;
+      },
+      getState: () => ({ enabled: [...enabledIds], activeTheme: activeThemeId, currentView, viewingExtId })
+    };
+
+    mod.onExtensionRegistered(() => renderAll());
+    renderAll();
+  }).catch(() => {
+    if (pluginsToggle) pluginsToggle.hidden = true;
+  });
+})();
+
+// ==================== SHELL MULTIPÀGINA + MOTOR DE TEMES + EDITORIAL HOME ====================
+(function initPlatformShell() {
+  // Navegació declarativa per a tots els botons/targetes [data-nav-page].
+  document.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-nav-page]');
+    if (!trigger) return;
+    const page = trigger.dataset.navPage;
+    if (page && window.OversharingRouter) {
+      window.OversharingRouter.go(page);
+    }
+  });
+  document.querySelectorAll('.service-card[data-nav-page]').forEach(card => {
+    card.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        window.OversharingRouter?.go(card.dataset.navPage);
+      }
+    });
+  });
+
+  // Menú experimental complementari (Overlay + Ctrl/Cmd+K).
+  const expBtn = document.getElementById('expMenuBtn');
+  const expOverlay = document.getElementById('expMenuOverlay');
+  const expClose = document.getElementById('expMenuClose');
+  function setExpOpen(open) {
+    if (!expOverlay || !expBtn) return;
+    expOverlay.hidden = !open;
+    expBtn.setAttribute('aria-expanded', String(open));
+    if (open) expClose?.focus();
+  }
+  expBtn?.addEventListener('click', () => setExpOpen(expOverlay.hidden));
+  expClose?.addEventListener('click', () => setExpOpen(false));
+  expOverlay?.addEventListener('click', e => { if (e.target === expOverlay) setExpOpen(false); });
+  expOverlay?.querySelectorAll('[data-exp-page]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      setExpOpen(false);
+      window.OversharingRouter?.go(btn.dataset.expPage);
+    });
+  });
+  document.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      setExpOpen(expOverlay?.hidden ?? true);
+    } else if (e.key === 'Escape') {
+      if (expOverlay && !expOverlay.hidden) setExpOpen(false);
+      if (themeDrawer && !themeDrawer.hidden) setDrawerOpen(false);
+    }
+  });
+
+  // Panel lateral desplegable d'aparença.
+  const drawerBtn = document.getElementById('settingsDrawerBtn');
+  const themeDrawer = document.getElementById('themeDrawer');
+  const drawerBackdrop = document.getElementById('drawerBackdrop');
+  const drawerClose = document.getElementById('themeDrawerClose');
+  const drawerBody = document.getElementById('themeDrawerBody');
+  const pluginsSettingsMount = document.getElementById('pluginsSettingsPageMount');
+
+  function setDrawerOpen(open) {
+    if (!themeDrawer || !drawerBackdrop || !drawerBtn) return;
+    themeDrawer.hidden = !open;
+    drawerBackdrop.hidden = !open;
+    drawerBtn.setAttribute('aria-expanded', String(open));
+  }
+  drawerBtn?.addEventListener('click', () => setDrawerOpen(themeDrawer.hidden));
+  drawerClose?.addEventListener('click', () => setDrawerOpen(false));
+  drawerBackdrop?.addEventListener('click', () => setDrawerOpen(false));
+  document.getElementById('expOpenDrawerBtn')?.addEventListener('click', () => {
+    setExpOpen(false);
+    setDrawerOpen(true);
+  });
+
+  // Carrega del motor centralitzat de temes i la UI Advanced/Extreme.
+  Promise.all([
+    import('./modules/theme-engine.js?v=6'),
+    import('./modules/customizer-ui.js?v=6')
+  ]).then(([engineMod, uiMod]) => {
+    const engine = new engineMod.ThemeEngine();
+    window.OversharingThemeEngine = engine;
+    engine.applyToDocument();
+
+    const pluginsLangSelect = document.getElementById('languageSelectPlugins');
+    const getLang = () => langSelect?.value || pluginsLangSelect?.value || 'es';
+    const drawerUi = drawerBody
+      ? uiMod.mountCustomizerDrawer(drawerBody, engine, {
+          getLang,
+          onOpenFullSettings: () => {
+            setDrawerOpen(false);
+            window.OversharingRouter?.go('plugins');
+          }
+        })
+      : null;
+    const fullPageUi = pluginsSettingsMount
+      ? uiMod.mountFullCustomizerPage(pluginsSettingsMount, engine, { getLang })
+      : null;
+
+    // Sync language selector in plugins page
+    pluginsLangSelect?.addEventListener('change', () => {
+      const lang = pluginsLangSelect.value;
+      if (langSelect) langSelect.value = lang;
+      setLang(lang);
+      drawerUi?.render();
+      fullPageUi?.render();
+    });
+
+    engine.subscribe((_, meta) => {
+      if (meta?.rangeOnly) {
+        drawerUi?.syncRanges();
+        fullPageUi?.syncRanges();
+        return;
+      }
+      drawerUi?.render();
+      fullPageUi?.render();
+    });
+    langSelect?.addEventListener('change', () => {
+      drawerUi?.render();
+      fullPageUi?.render();
+    });
+    expOverlay?.querySelectorAll('[data-exp-theme]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        engine.selectTheme(btn.dataset.expTheme);
+        setExpOpen(false);
+      });
+    });
+  }).catch(() => {});
+
+  // Testimonis i casos documentats a la portada.
+  const scenariosTrack = document.getElementById('scenariosTrack');
+  const scenarioPrev = document.getElementById('scenarioPrev');
+  const scenarioNext = document.getElementById('scenarioNext');
+  let scenarioPage = 0;
+  const SCENARIOS = {
+    es: [
+      { text: 'Una foto compartida en un grupo escolar podría revelar coordenadas GPS o elementos del uniforme que permitan reconocer el centro.', label: 'Escenario hipotético', tag: 'Sharenting' },
+      { text: 'Un simulador de chat puede servir para hablar en clase sobre señales de presión, secretos o regalos en videojuegos.', label: 'Escenario hipotético', tag: 'Prevención del grooming' },
+      { text: 'Revisar los metadatos de una imagen en el navegador permite mostrar cómo hacer una comprobación sin subir el archivo.', label: 'Escenario hipotético', tag: 'Análisis local' },
+      { text: 'Las extensiones permiten preparar actividades educativas sobre ciberacoso, phishing y otros riesgos digitales.', label: 'Escenario hipotético', tag: 'Educación digital' }
+    ],
+    ca: [
+      { text: 'Una foto compartida en un grup escolar podria revelar coordenades GPS o elements de l’uniforme que permetin reconèixer el centre.', label: 'Escenari hipotètic', tag: 'Sharenting' },
+      { text: 'Un simulador de xat pot servir per parlar a classe sobre senyals de pressió, secrets o regals en videojocs.', label: 'Escenari hipotètic', tag: 'Prevenció del grooming' },
+      { text: 'Revisar les metadades d’una imatge al navegador permet mostrar com fer una comprovació sense pujar el fitxer.', label: 'Escenari hipotètic', tag: 'Anàlisi local' },
+      { text: 'Les extensions permeten preparar activitats educatives sobre ciberassetjament, phishing i altres riscos digitals.', label: 'Escenari hipotètic', tag: 'Educació digital' }
+    ],
+    en: [
+      { text: 'A photo shared in a school group could reveal GPS coordinates or uniform details that identify the school.', label: 'Hypothetical scenario', tag: 'Sharenting' },
+      { text: 'A chat simulator can help a class discuss warning signs such as pressure, secrecy, or gifts in games.', label: 'Hypothetical scenario', tag: 'Grooming prevention' },
+      { text: 'Checking an image’s metadata in the browser can demonstrate how to inspect a file without uploading it.', label: 'Hypothetical scenario', tag: 'Local analysis' },
+      { text: 'The extensions can support learning activities about cyberbullying, phishing, and other online risks.', label: 'Hypothetical scenario', tag: 'Digital literacy' }
+    ]
+  };
+  function renderScenarios() {
+    if (!scenariosTrack) return;
+    const lang = langSelect?.value || 'es';
+    const items = SCENARIOS[lang] || SCENARIOS.es;
+    const start = (scenarioPage * 2) % items.length;
+    const visible = [items[start], items[(start + 1) % items.length]];
+    scenariosTrack.innerHTML = visible.map(item => `
+      <article class="scenario-card">
+        <p>${esc(item.text)}</p>
+        <div class="scenario-meta">
+          <span class="chip">${esc(item.label)}</span>
+          <span class="chip ok">${esc(item.tag)}</span>
+        </div>
+      </article>
+    `).join('');
+  }
+  scenarioPrev?.addEventListener('click', () => { scenarioPage = (scenarioPage + 1) % 2; renderScenarios(); });
+  scenarioNext?.addEventListener('click', () => { scenarioPage = (scenarioPage + 1) % 2; renderScenarios(); });
+  langSelect?.addEventListener('change', renderScenarios);
+  renderScenarios();
+
+  // Animació discreta de comptadors numèrics a les estadístiques.
+  document.querySelectorAll('.stat-num[data-count]').forEach(el => {
+    const target = Number(el.dataset.count) || 0;
+    if (target === 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      el.textContent = String(target);
+      return;
+    }
+    let current = 0;
+    const step = () => {
+      current++;
+      el.textContent = String(current);
+      if (current < target) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+})();

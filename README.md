@@ -42,6 +42,13 @@ pnpm run build:ui
 - Opció d’anàlisi visual externa amb Gemini Flash-Lite: descriu la imatge, llegeix possibles textos i comenta indicis de lloc. Només s’activa després de marcar el consentiment i prémer el botó; no fa una cerca inversa de fotos com Google Lens.
 - Eina per crear i descarregar una còpia reprocessada de la imatge, sense modificar l’original, per eliminar-ne les metadades habituals.
 - Kids Mode amb consells i un qüestionari de quatre preguntes. Les respostes només s’utilitzen per mostrar recomanacions i no es desen.
+- **Extensions opcionals per problema** (`extensions/`): mòduls activables des del botó **Extensions** (o per paràmetre `?ext=sharenting,grooming`) que canvien tant l’aspecte visual com el contingut, afegeixen eines interactives, regles específiques a l’analitzador d’imatges i fonts institucionals:
+  - **Sharenting** (`extensions/sharenting.js`): protecció infantil i avaluador de fotos familiars.
+  - **Grooming** (`extensions/grooming.js`): detecció de manipulació i entrenador interactiu en xats.
+  - **Ciberassetjament** (`extensions/ciberacoso.js`): protocol d’actuació segons el rol (víctima, testimoni o família/centre).
+  - **Sextorsió** (`extensions/sextorsion.js`): resposta urgent i canals de retirada (Canal Prioritari AEPD, StopNCII.org).
+  - **Phishing i Suplantació** (`extensions/suplantacion.js`): inspector local d’estructura d’URLs (sense peticions de xarxa).
+  - API extensible mitjançant `window.OversharingExtensions.register(...)`.
 - Interfície adaptable a mòbils i tauletes, amb controls tàctils, navegació horitzontal i resultats en una columna en pantalles estretes.
 - Animacions en desplaçar-se, controls de tema i color, i suport per a la preferència de moviment reduït del dispositiu.
 

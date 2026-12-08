@@ -1,39 +1,353 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" data-theme="dark">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Proyecto educativo sobre oversharing, privacidad digital y cookies rastreadoras."><title>OversharingUtils // privacidad digital</title>
-<link rel="stylesheet" href="lumen-ui.css"><link rel="stylesheet" href="styles.css"></head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="OversharingUtils: revista digital, laboratorio de privacidad e interfaz personalizable sobre oversharing, cookies y peligros en la red.">
+<title>OversharingUtils // privacidad digital &amp; laboratorio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://fonts.cdnfonts.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.cdnfonts.com/css/open-sauce-one">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="lumen-ui.css">
+<link rel="stylesheet" href="styles.css?v=7">
+</head>
 <body>
-<!-- Barra superior: nom, idioma, tema, Kids Mode i color. -->
-<header><div class="brand"><span class="brand-mark" aria-hidden="true"></span><span class="brand-title" data-i18n="brand">OversharingUtils <b>// privacidad aumentada</b></span></div><div class="top-controls"><label class="language-label" for="languageSelect">IDIOMA</label><select id="languageSelect" aria-label="Cambiar idioma"><option value="es">ES</option><option value="ca">CA</option><option value="en">EN</option></select><lumen-button id="themeToggle" class="top-button" type="button" aria-label="Cambiar tema" variant="secondary">☼ CLARO</lumen-button><lumen-button id="kidsModeButton" class="top-button kids-toggle" type="button" aria-pressed="false" variant="secondary">Kids Mode</lumen-button><label class="color-label" for="accentColor">COLOR</label><input id="accentColor" type="color" value="#b5ff6a" aria-label="Elegir color de acento"><span class="status"><i class="led"></i>SISTEMA ACTIVO</span></div></header><div class="read-progress" aria-hidden="true"><i id="readProgressBar"></i></div>
+<div class="bg-grid" aria-hidden="true"></div>
+
+<!-- Barra superior tradicional + menús de acceso -->
+<header class="site-header">
+  <button type="button" class="brand brand-btn" data-nav-page="home" aria-label="Ir al inicio">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-title" data-i18n="brand">OversharingUtils <b>// edición digital</b></span>
+  </button>
+
+  <nav class="main-nav" aria-label="Navegación principal">
+    <button id="navHomeBtn" class="nav-link active" type="button" data-nav-page="home" data-i18n="homeBtn">Inicio</button>
+    <button id="navEditorialBtn" class="nav-link" type="button" data-nav-page="editorial" data-i18n="editorialBtn">Oversharing</button>
+    <button id="navLabBtn" class="nav-link" type="button" data-nav-page="lab" data-i18n="labBtn">Escaner</button>
+    <button id="pluginsToggle" class="nav-link plugins-toggle" type="button" data-nav-page="plugins" data-i18n="pluginsBtn">Plugins</button>
+  </nav>
+
+  <div class="top-controls">
+    <button id="expMenuBtn" class="top-button exp-menu-trigger" type="button" aria-haspopup="dialog" aria-expanded="false" title="Menú experimental (Ctrl+K)">
+      <span class="mono-tag">⌘K</span> <span data-i18n="expMenuLabel">Índice</span>
+    </button>
+    <button id="kidsModeButton" class="top-button kids-toggle" type="button" aria-pressed="false">Kids Mode</button>
+    <label class="select-field language-select-field" for="languageSelect">
+      <span data-i18n="languageSettingsLabel">Idioma</span>
+      <select id="languageSelect">
+        <option value="es">Español</option>
+        <option value="ca">Català</option>
+        <option value="en">English</option>
+      </select>
+    </label>
+    <button id="settingsDrawerBtn" class="top-button icon-btn" type="button" aria-label="Abrir personalización" aria-expanded="false" aria-controls="themeDrawer" title="Personalizar apariencia">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+    </button>
+    <span class="status"><i class="led"></i><span id="headerStatusText">SISTEMA ACTIVO</span></span>
+    <!-- Controles legacy ocultos para compatibilidad con scripts existentes -->
+    <button id="themeToggle" type="button" hidden>theme</button>
+    <input id="accentColor" type="color" value="#2f80ff" hidden aria-hidden="true">
+  </div>
+</header>
+<div class="read-progress" aria-hidden="true"><i id="readProgressBar"></i></div>
+
+<!-- Menú experimental complementario (Overlay / Command Palette) -->
+<div id="expMenuOverlay" class="exp-overlay" hidden role="dialog" aria-modal="true" aria-label="Menú experimental">
+  <div class="exp-dialog">
+    <div class="exp-dialog-head">
+      <span class="terminal-label">$ navigator.index // menú experimental</span>
+      <button type="button" class="smallbtn" id="expMenuClose">ESC</button>
+    </div>
+    <div class="exp-grid">
+      <div class="exp-col">
+        <div class="drawer-label" data-i18n="expPagesLabel">Páginas</div>
+        <button type="button" class="exp-item" data-exp-page="home"><strong>01 · Inicio</strong><span>Portada, servicios, estadísticas y consola</span></button>
+        <button type="button" class="exp-item" data-exp-page="editorial"><strong data-i18n="editorialPageLabel">02 · Oversharing</strong><span>Oversharing, AEPD y simulador de cookies</span></button>
+        <button type="button" class="exp-item" data-exp-page="lab"><strong data-i18n="labPageLabel">03 · Escaner IA</strong><span>Metadatos EXIF, OCR, rostros y páginas web</span></button>
+        <button type="button" class="exp-item" data-exp-page="plugins"><strong>04 · Plugins (10)</strong><span>9 Extensiones + Personalización (Temas)</span></button>
+        <button type="button" class="exp-item" data-exp-page="kids"><strong>05 · Kids Mode</strong><span>Guía segura y mini reto educativo</span></button>
+      </div>
+      <div class="exp-col">
+        <div class="drawer-label" data-i18n="expQuickActions">Acciones rápidas</div>
+        <button type="button" class="exp-item" data-exp-theme="oversharing-dark"><strong>Modo Oscuro Eléctrico</strong><span>Negro profundo + azul eléctrico</span></button>
+        <button type="button" class="exp-item" data-exp-theme="oversharing-light"><strong>Modo Claro Editorial</strong><span>Blanco limpio + azul eléctrico</span></button>
+        <button type="button" class="exp-item" data-exp-theme="carbon-minimal"><strong>Carbon Minimal</strong><span>Gris carbón + acento ámbar</span></button>
+        <button type="button" class="exp-item" id="expOpenDrawerBtn"><strong>Abrir panel lateral ⚙</strong><span>Ajustar colores, radios y tipografías</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Panel lateral desplegable de personalización -->
+<div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
+<aside id="themeDrawer" class="theme-drawer" hidden aria-label="Panel lateral de personalización">
+  <div class="drawer-head">
+    <div>
+      <div class="terminal-label">$ theme.studio</div>
+      <h2 data-i18n="drawerHeading">Apariencia</h2>
+    </div>
+    <button type="button" class="smallbtn" id="themeDrawerClose" aria-label="Cerrar panel">✕</button>
+  </div>
+  <div id="themeDrawerBody" class="drawer-body"></div>
+</aside>
+
 <main>
-<!-- Presentació del projecte i terminal interactiva. -->
-<div class="hero"><div class="hero-copy"><div class="eyebrow" data-i18n="project">[ proyecto de síntesis · Sergi + Hugo ]</div><h1 data-i18n="heroTitle">Antes de publicar,<br><span>haz una pausa.</span></h1><p data-i18n="heroDesc">Aprende qué información compartes, qué guardan las cookies y qué puede ver una página web sobre tu navegador.</p><div class="hero-actions"><a class="btn" data-i18n="tryFilter" href="#analizador">Probar el filtro →</a><a class="btn alt" data-i18n="learnCookies" href="#cookies">Explorar las cookies</a></div></div><aside class="hero-terminal" aria-label="Consola de privacidad interactiva con datos de ejemplo"><div class="terminal-windowbar"><span class="window-dots">● ● ●</span><span class="window-title">privacy-console</span><span class="demo-tag" data-i18n="consoleBadge">DEMO · LOCAL</span></div><div class="terminal-screen"><div class="console-heading"><span data-i18n="consoleHeading">CONSOLA DE PRIVACIDAD</span><span class="console-session">SESIÓN 01</span></div><div class="console-tabs" role="tablist" aria-label="Vistas de la consola"><lumen-button class="console-tab active" role="tab" aria-selected="true" data-console="summary" data-i18n="consoleTabSummary" variant="ghost">RESUMEN</lumen-button><lumen-button class="console-tab" role="tab" aria-selected="false" data-console="browser" data-i18n="consoleTabBrowser" variant="ghost">NAVEGADOR</lumen-button><lumen-button class="console-tab" role="tab" aria-selected="false" data-console="cookies" data-i18n="consoleTabCookies" variant="ghost">COOKIES</lumen-button></div><div class="console-stage" id="consoleStage" role="tabpanel"><div class="console-intro"><span class="console-index">01</span><div><strong id="consoleTitle">Revisión rápida</strong><small id="consoleDescription">Una demostración sencilla de lo que se puede comprobar.</small></div></div><div class="console-stats" id="consoleStats"></div><div class="console-ip-check"><label><input id="consoleIpConsent" type="checkbox"> <span data-i18n="consoleIpDisclosure">Si consultas, api.ipify.org recibirá tu IP pública.</span></label><lumen-button type="button" id="consoleIpButton" class="terminal-run" data-i18n="consoleIpButton" disabled variant="outline">[ Consultar IP pública ]</lumen-button></div><div class="terminal-run-output" id="terminalRunOutput" aria-live="polite"><span class="log-muted">Pulsa el botón para iniciar la prueba.</span></div><lumen-button type="button" class="terminal-run" id="runTerminalDemo" data-i18n="consoleRun" variant="outline">[ INICIAR PRUEBA LOCAL ]</lumen-button></div><div class="console-footnote" data-i18n="consoleFootnote">Todo es un ejemplo ficticio. No se consulta ni se envía ningún dato.</div></div></aside></div>
-<div class="layout">
-<!-- Navegació lateral i contingut educatiu. -->
-<nav class="side"><div class="label" data-i18n="nav">NAVEGACIÓN</div><a href="#oversharing">01 / Oversharing</a><a href="#casos">02 / Casos reales</a><a href="#cookies">03 / Cookies</a><a href="#analizador">04 / Filtro IA</a><a href="#fuentes">05 / Fuentes</a><a class="kids-link" href="#kids-mode">06 / Kids Mode</a></nav><div>
-<!-- Què vol dir compartir massa informació. -->
-<section id="oversharing"><div class="panel"><div class="section-head"><span class="num">01</span><div><h2 data-i18n="oversharingTitle">¿Qué es compartir de más?</h2><p data-i18n="oversharingSub">Es contar o enseñar más información personal de la que querías.</p></div></div><div class="bodycopy"><p>Compartir de más es publicar información personal para más gente o durante más tiempo del que querías. Una foto o un comentario pueden parecer inofensivos, pero varios juntos pueden mostrar dónde estás, qué haces o quiénes son tus amigos.</p><p>Compartir no es malo por sí mismo. El problema es que otros pueden guardar y volver a compartir lo que publicas. Una foto puede enseñar tu escuela, tu casa o dónde estás ahora.</p></div><div class="cards"><lumen-card class="card" variant="muted" role="article"><h3>UBICACIÓN</h3><svg class="card-illustration" viewBox="0 0 280 108" role="img" aria-label="Ilustración de una foto que revela un lugar"><rect x="14" y="12" width="252" height="82" rx="3" fill="var(--surface-raised)" stroke="var(--line-soft)"/><circle cx="224" cy="32" r="10" fill="var(--green)" opacity=".7"/><path d="M25 80 82 42l37 26 38-32 91 44" fill="none" stroke="var(--mint)" stroke-width="3"/><path d="M148 48c0-10 8-18 18-18s18 8 18 18c0 13-18 32-18 32s-18-19-18-32Z" fill="var(--surface-color)" stroke="var(--green)" stroke-width="2"/><circle cx="166" cy="48" r="5" fill="var(--green)"/><path d="M29 88h75" stroke="var(--muted)" stroke-dasharray="3 5"/></svg><p>Las fotos y rutinas pueden mostrar dónde estás o dónde sueles ir.</p></lumen-card><lumen-card class="card" variant="muted" role="article"><h3>IDENTIDAD</h3><svg class="card-illustration" viewBox="0 0 280 108" role="img" aria-label="Ilustración de una tarjeta de identidad protegida"><rect x="27" y="14" width="226" height="80" rx="4" fill="var(--surface-raised)" stroke="var(--line-soft)"/><circle cx="79" cy="48" r="18" fill="none" stroke="var(--green)" stroke-width="2"/><path d="M48 84c3-16 14-24 31-24s28 8 31 24" fill="none" stroke="var(--mint)" stroke-width="2"/><path d="M130 38h79M130 53h57M130 68h72" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/><rect x="210" y="67" width="27" height="21" rx="3" fill="var(--surface-color)" stroke="var(--green)"/><path d="M216 67v-5a7 7 0 0 1 14 0v5" fill="none" stroke="var(--green)" stroke-width="2"/></svg><p>Tu cumpleaños, escuela o familia pueden ayudar a alguien a hacerse pasar por ti.</p></lumen-card><lumen-card class="card" variant="muted" role="article"><h3>CONTEXTO</h3><svg class="card-illustration" viewBox="0 0 280 108" role="img" aria-label="Ilustración de una publicación que se copia y comparte"><rect x="30" y="12" width="220" height="84" rx="3" fill="var(--surface-raised)" stroke="var(--line-soft)"/><path d="M30 31h220" stroke="var(--line-soft)"/><circle cx="43" cy="22" r="3" fill="var(--green)"/><circle cx="54" cy="22" r="3" fill="var(--amber)"/><circle cx="65" cy="22" r="3" fill="var(--red)"/><rect x="45" y="43" width="61" height="40" fill="var(--surface-color)" stroke="var(--muted)"/><path d="m49 77 17-17 11 10 9-8 16 18" fill="none" stroke="var(--mint)" stroke-width="2"/><path d="M127 49h99M127 61h78M127 73h88" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/><path d="M226 84c-7 8-19 9-27 4m0 0 2 9m-2-9 10-1" fill="none" stroke="var(--green)" stroke-width="2"/></svg><p>Puede verla gente que no conoces, y alguien puede guardarla aunque la borres.</p></lumen-card></div></div></section>
-<!-- Casos documentats a Espanya. -->
-<section id="casos"><div class="panel"><div class="section-head"><span class="num">02</span><div><h2 data-i18n="casesTitle">Cuando la información se vuelve herramienta</h2><p>Dos ejemplos que aparecen en documentos oficiales de España.</p></div></div>
-<div class="case"><div class="tag">Caso registrado por la AEPD · España</div><h3>Una menor suplantada en Facebook</h3><p>La memoria de la AEPD de 2012 recoge un caso en el que se investigó la suplantación de una menor en Facebook. Sirve para recordar que los datos y fotos que compartimos pueden ser copiados para crear perfiles falsos. La responsabilidad es de quien suplanta a otra persona.</p><a href="https://www.aepd.es/memorias/memoria-aepd-2012.pdf" target="_blank" rel="noopener">Ver memoria oficial de la AEPD ↗</a></div>
-<div class="case"><div class="tag">Caso registrado por la AEPD · España</div><h3>Fotos de familia publicadas sin permiso</h3><p>La misma memoria de la AEPD recoge el caso de un fotógrafo que publicó en su web fotos encargadas por una pareja, incluidas imágenes de su bebé. Las fotos identificables también son datos personales. El caso recuerda que publicar una imagen requiere cuidado y, según la situación, permiso.</p><a href="https://www.aepd.es/memorias/memoria-aepd-2012.pdf" target="_blank" rel="noopener">Ver memoria oficial de la AEPD ↗</a></div>
-<div class="note"><strong>Idea clave:</strong> Compartir una foto no hace culpable a quien aparece en ella. La responsabilidad es de quien suplanta, acosa o publica sin permiso.</div></div></section>
-<!-- Explicació i simulació de galetes. -->
-<section id="cookies"><div class="panel"><div class="section-head"><span class="num">03</span><div><h2 data-i18n="cookiesTitle">Cookies: qué son y cómo funcionan</h2><p data-i18n="cookiesSub">Son pequeños datos que una web guarda en tu navegador.</p></div></div><div class="bodycopy"><p>Cuando visitas una web, puede guardar un pequeño identificador en tu navegador. Al volver, tu navegador se lo enseña a esa web para recordar tu sesión o tus preferencias. Si una misma empresa aparece en varias webs, sus cookies pueden ayudarla a reconocer visitas en más de un sitio y mostrar anuncios personalizados.</p></div><div class="cookie-flow"><div class="step"><span class="n">01 / VISITA</span><h3>Abres una página</h3><p>El navegador solicita contenido al servidor del sitio.</p></div><div class="step"><span class="n">02 / RESPUESTA</span><h3>Se guarda un dato</h3><p>El sitio puede pedir guardar un identificador o preferencia.</p></div><div class="step"><span class="n">03 / REGRESO</span><h3>El navegador lo devuelve</h3><p>En otra petición al dominio, la cookie puede reconocer la sesión.</p></div><div class="step"><span class="n">04 / SEÑALES</span><h3>Se interpreta la actividad</h3><p>Cookies y otras tecnologías pueden apoyar medición y seguimiento.</p></div></div>
-<div class="tracking-demo"><div class="terminal-label">$ prueba.de.seguimiento</div><h3>¿Qué puede ver una web sobre tu navegador?</h3><p>La web recibe tu IP cuando te conectas. Las cookies ayudan a reconocer el mismo navegador. Pulsa para ver una simulación con datos de este navegador; la IP será un ejemplo inventado.</p><lumen-button class="btn" id="runTracking" variant="default">[ Iniciar simulación local ]</lumen-button><div id="trackingOutput" class="tracking-output"><span>La simulación no consulta ningún servicio externo.</span></div><div class="real-ip-box"><label><input id="ipConsent" type="checkbox"> Quiero consultar mi IP pública. Para responder, <strong>api.ipify.org recibirá mi solicitud y mi IP</strong>. Esto no es necesario para la simulación.</label><lumen-button class="btn" id="showRealIp" disabled variant="default">[ Consultar mi IP real ]</lumen-button><div id="realIpOutput" class="real-ip-output" aria-live="polite"></div></div><p class="mini-note">Una web puede ver tu IP al conectarte, incluso sin cookies. La cookie ayuda a reconocer el navegador, pero no contiene la IP. La IP suele indicar una conexión o zona aproximada; no siempre una dirección exacta. <a href="https://www.ipify.org/" target="_blank" rel="noopener">Sobre el servicio ipify ↗</a></p></div><div class="demo"><div class="demo-head"><h3>SIMULADOR // cambia las opciones</h3><div class="switches"><lumen-button class="active" data-mode="basic" variant="secondary">Esencial</lumen-button><lumen-button data-mode="tracking" variant="secondary">Con rastreo</lumen-button></div></div><div class="demo-output" id="cookieOutput">El sitio guarda una cookie para recordar que has iniciado sesión. No necesita seguirte por otras webs.</div><div class="cookie-row" id="cookieChips"><span class="chip ok">sesión: activa</span><span class="chip ok">preferencia: idioma ES</span><span class="chip">rastreo externo: no simulado</span></div></div><p class="note" style="margin-top:14px">Bloquear cookies de terceros reduce algunas formas de seguimiento, pero no elimina todo el rastreo: existen píxeles, scripts, almacenamiento local y técnicas de huella digital. Los controles del navegador y las opciones de privacidad ayudan, pero no equivalen a anonimato.</p></div></section>
-<!-- Revisió local d’imatges i de les seves metadades. -->
-<section id="analizador"><div class="panel"><div class="section-head"><span class="num">04</span><div><h2 data-i18n="imageTitle">Revisión de privacidad // revisa tu imagen</h2><p>Al elegir una imagen, se revisan sus metadatos GPS y pistas de ubicación que puedan leerse, como direcciones o coordenadas.</p></div></div><div class="image-tool">
-<div class="page-metadata-tool"><div class="terminal-label">$ page.metadata_scan</div><h3>Analiza los metadatos de una página web</h3><p class="mini-note">Introduce una URL pública. El servidor descargará solo el HTML (máximo 1,5 MB) para identificar datos que aparecen realmente en el código de la página. No se ejecutan scripts.</p><form id="pageMetadataForm" class="page-metadata-form"><label for="pageUrl">Dirección de la página</label><div class="page-metadata-controls"><input id="pageUrl" name="url" type="url" placeholder="https://ejemplo.com" autocomplete="url" required><lumen-button class="btn" id="pageMetadataButton" type="submit" variant="default">[ Analizar metadatos ]</lumen-button></div></form><div id="pageMetadataStatus" class="mini-note" role="status" aria-live="polite">El análisis distinguirá datos encontrados de los que faltan.</div><div id="pageMetadataResults" class="page-metadata-results" aria-live="polite"></div></div>
-<div class="upload-zone" id="dropZone"><div class="upload-icon">▧</div><div><strong>ARRASTRA UNA IMAGEN AQUÍ</strong><br><span>o selecciónala desde tu dispositivo · JPG, PNG, WebP</span></div><label class="btn file-pick">[ Seleccionar imagen ]<input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
-<div class="image-grid"><div class="preview-box"><div class="terminal-label">$ image.preview</div><div class="preview-placeholder" id="previewPlaceholder">SIN IMAGEN CARGADA</div><img id="imagePreview" alt="Vista previa de la imagen seleccionada" hidden><div class="file-info" id="fileInfo"></div></div><div class="metadata-box"><div class="terminal-label">$ metadata.scan</div><div id="metadataOutput" class="metadata-output">Esperando archivo. El análisis se realiza localmente en este dispositivo.</div><lumen-button class="btn" id="stripButton" disabled variant="default">[ Eliminar metadatos y descargar ]</lumen-button><p class="mini-note">Crea una copia nueva mediante canvas (reconversión), sin alterar el archivo original.</p></div></div>
-<div class="visual-check"><div class="terminal-label">$ image.privacy_scan</div><p data-i18n="localAiIntro">Al elegir una imagen, revisamos sus metadatos. Pulsa para iniciar el análisis visual local.</p><div class="cloud-consent"><lumen-button class="btn" id="localAiButton" data-i18n="localAiButton" disabled variant="default">[ Analizar contenido y texto con IA local ]</lumen-button><p class="mini-note" data-i18n="localAiDisclosure">La imagen no se envía. El análisis visual local usa Human para rostros, DETR para objetos, CLIP para escenas y OCR para texto. La primera carga puede tardar y consumir datos; después, los modelos pueden quedar en la caché del navegador.</p><p class="mini-note" data-i18n="githubHumanSource">Detector de rostros: <a href="https://github.com/vladmandic/human" target="_blank" rel="noopener">Human en GitHub · licencia MIT ↗</a></p><p class="mini-note"><a href="https://github.com/MikeKovarik/exifr" target="_blank" rel="noopener">Exifr en GitHub · metadatos y GPS ↗</a></p><p id="localAiStatus" class="mini-note" role="status">Selecciona una imagen para revisar sus metadatos; el análisis visual es opcional.</p><details class="advanced-options"><summary data-i18n="advancedOptionsTitle">Opciones avanzadas</summary><div class="external-ai-option"><div class="terminal-label">$ visual.search_api // opcional</div><p data-i18n="externalAiIntro">Análisis visual externo tipo Lens con Gemini: puede describir la escena, leer texto visible y señalar pistas de lugar. No busca imágenes similares ni garantiza identificar el sitio.</p><div class="api-key-field"><label for="externalAiKey" data-i18n="externalAiKeyLabel">Clave API de Gemini</label><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener" data-i18n="externalAiGetKey">Crear o consultar una clave gratuita ↗</a><input id="externalAiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"><p class="mini-note" data-i18n="externalAiKeyNote">La clave se mantiene solo en esta pestaña y se envía al servidor local cuando solicitas el análisis. No se guarda en el navegador ni en disco. En una red Wi-Fi compartida, otras personas podrían interceptar el tráfico HTTP: usa esta opción solo en una red de confianza.</p></div><label><input id="externalAiConsent" type="checkbox" disabled><span data-i18n="externalAiConsent">Acepto enviar una copia reducida de esta imagen a Google Gemini para el análisis. La copia no incluye los metadatos EXIF; en la cuota gratuita, Google puede usar las solicitudes para mejorar sus productos.</span></label><lumen-button class="btn" id="externalAiButton" disabled variant="default" data-i18n="externalAiButton">[ Analizar con Gemini (externo) ]</lumen-button><p id="externalAiStatus" class="mini-note" role="status" data-i18n="externalAiLoading">Comprobando si el servidor local tiene la API configurada…</p><div id="externalAiResult" class="result external-ai-result" aria-live="polite" hidden></div><p class="mini-note"><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener" data-i18n="externalAiPricing">Cuota gratuita y límites actuales de Gemini ↗</a></p></div></details></div><div class="result image-result" id="imageResult" aria-live="polite"><h3>ESPERANDO IMAGEN</h3><p>Elige JPG, PNG o WebP para iniciar el análisis local.</p></div></div></div>
-<p class="note" style="margin-top:15px" data-i18n="imageTransparency"><strong>Transparencia:</strong> el análisis local de metadatos, rostros, objetos y texto se procesa en este dispositivo. La opción externa solo envía una copia reducida a Google si la activas y aceptas expresamente. Los modelos pueden pasar por alto detalles o equivocarse; no identifican personas ni garantizan una ubicación.</p></div></section>
-<!-- Fonts consultades per al contingut. -->
-<section id="fuentes"><div class="panel"><div class="section-head"><span class="num">05</span><div><h2 data-i18n="sourcesTitle">Fuentes y lecturas</h2><p data-i18n="sourcesDesc">Documentación institucional y periodismo de primera mano consultados para esta página.</p></div></div><div class="sources"><a href="https://www.aepd.es/memorias/memoria-aepd-2012.pdf" target="_blank" rel="noopener">AEPD · Memoria anual de 2012, casos en redes e imágenes ↗</a><a href="https://www.aepd.es/preguntas-frecuentes/17-internet-y-redes-sociales/FAQ-1704-que-hacer-si-se-difunden-imagenes-en-las-que-aparezco" target="_blank" rel="noopener">AEPD · Qué hacer si difunden imágenes tuyas ↗</a><a href="https://www.ftc.gov/es/política-de-privacidad-y-noticias/política-de-privacidad/cookies-de-internet" target="_blank" rel="noopener">FTC · Cookies explicadas en español ↗</a><a href="https://consumer.ftc.gov/articles/how-websites-and-apps-collect-and-use-your-information" target="_blank" rel="noopener">FTC · Cómo recogen información las páginas web ↗</a></div><div class="footer"><strong>Para llevarte:</strong> comparte con intención, revisa quién puede ver una publicación y considera esperar antes de mostrar tu ubicación en tiempo real. La privacidad no consiste en desaparecer: consiste en elegir qué revelar y a quién.</div></div></section>
-<!-- Consells i activitat educativa per a infants. -->
-<section id="kids-mode" class="kids-section" hidden><div class="panel"><div class="section-head"><span class="num">06</span><div><h2>Kids Mode</h2><p data-i18n="kidsIntro">Consejos sencillos para usar internet con más seguridad. No tienes que resolverlo todo a solas.</p></div></div><div class="kids-welcome"><span class="kids-spark">✦</span><div><strong data-i18n="kidsWelcomeTitle">Tu privacidad importa</strong><p data-i18n="kidsWelcomeText">Internet puede ser divertido. Si algo te hace sentir raro o incómodo, para y cuéntaselo a una persona adulta de confianza.</p></div></div><div class="kids-cards"><article class="kids-card"><span class="kids-icon">⌂</span><h3 data-i18n="kidsCard1Title">Guarda tus datos</h3><p data-i18n="kidsCard1Text">No publiques tu dirección, teléfono, escuela, contraseñas ni dónde estás ahora.</p></article><article class="kids-card"><span class="kids-icon">◉</span><h3 data-i18n="kidsCard2Title">Piensa antes de enviar</h3><p data-i18n="kidsCard2Text">Una foto o mensaje se puede copiar. Si no quieres que otras personas lo vean, no lo compartas.</p></article><article class="kids-card"><span class="kids-icon">✋</span><h3 data-i18n="kidsCard3Title">Puedes decir que no</h3><p data-i18n="kidsCard3Text">No tienes que responder a quien te pida secretos, fotos o datos personales.</p></article></div><div class="kids-quiz" id="kidsQuiz"><div class="terminal-label" data-i18n="kidsQuizLabel">✦ MINI RETO</div><h3 data-i18n="kidsQuizTitle">Antes de compartir, haz esta revisión</h3><p class="quiz-question" id="kidsQuizQuestion" tabindex="-1" aria-live="polite">¿Aparecen tu nombre completo, dirección, colegio, teléfono o contraseña?</p><p class="quiz-private-note" data-i18n="kidsQuizPrivacyNote">No pongas aquí datos personales. Tus respuestas no se guardan.</p><div class="quiz-progress"><span id="kidsQuizProgressLabel" aria-live="polite">Pregunta 1 de 4</span><progress id="kidsQuizProgress" max="4" value="1" aria-label="Progreso del cuestionario"></progress></div><div class="quiz-options" id="kidsQuizOptions" role="group" aria-labelledby="kidsQuizQuestion"></div><div class="quiz-controls"><lumen-button id="kidsQuizBack" class="quiz-control" type="button" variant="secondary" disabled>← Atrás</lumen-button><lumen-button id="kidsQuizNext" class="quiz-control" type="button" variant="default" disabled>Siguiente →</lumen-button><lumen-button id="kidsQuizReset" class="quiz-control" type="button" variant="secondary" hidden>Volver a empezar</lumen-button></div><div class="quiz-feedback" id="quizFeedback" aria-live="polite" role="status"></div></div><p class="kids-reminder" data-i18n="kidsReminder">Si alguien te asusta, te presiona o te pide guardar un secreto que te incomoda: cierra la conversación y pide ayuda. No es culpa tuya.</p><div id="kidsModeStatus" class="kids-mode-status" aria-live="polite"></div></div></section>
-</div></div></main><!-- Créditos del proyecto. -->
-<footer><span>OversharingUtils v1.0 // Proyecto educativo</span><span>Sergi + Hugo · IA contra el oversharing</span></footer>
-<script src="lumen-ui.js" defer></script><script src="script.js" defer></script></body></html>
+<div id="activeExtensionBanner" class="active-extension-banner" hidden aria-live="polite"></div>
+
+<!-- ==================== PÁGINA 1: INICIO ==================== -->
+<div id="pageHome" data-page-view="home">
+  <section class="hero hero-editorial">
+    <div class="hero-copy">
+      <div class="eyebrow" data-i18n="project">[ edición digital · Sergi + Hugo ]</div>
+      <h1 data-i18n="heroTitle">Antes de publicar,<br><span class="editorial-italic">haz una pausa.</span></h1>
+      <p data-i18n="heroDesc">Revista interactiva y laboratorio técnico de privacidad: analiza qué revelan tus imágenes, entiende el rastreo y adapta la plataforma a tu estilo.</p>
+      <div class="hero-actions">
+        <button type="button" class="btn" data-nav-page="lab" data-i18n="tryFilter">Abrir Escaner →</button>
+        <button type="button" class="btn alt" data-nav-page="editorial" data-i18n="learnCookies">Leer sobre Oversharing</button>
+        <button type="button" class="btn alt hero-ext-action" id="heroExtAction" hidden></button>
+      </div>
+    </div>
+
+    <div class="hero-visual-col">
+      <!-- Elemento visual 3D minimalista -->
+      <div class="prism-stage" aria-hidden="true">
+        <div class="prism-cube">
+          <div class="prism-face front"><span>01</span></div>
+          <div class="prism-face back"><span>EXIF</span></div>
+          <div class="prism-face right"><span>OCR</span></div>
+          <div class="prism-face left"><span>CLIP</span></div>
+          <div class="prism-face top"><span>LOCAL</span></div>
+          <div class="prism-face bottom"><span>PRIVACY</span></div>
+        </div>
+      </div>
+
+      <!-- Consola de privacidad interactiva -->
+      <aside class="hero-terminal" aria-label="Consola de privacidad interactiva con datos de ejemplo">
+        <div class="terminal-windowbar">
+          <span class="window-dots">● ● ●</span>
+          <span class="window-title">privacy-console</span>
+          <span class="demo-tag" data-i18n="consoleBadge">DEMO · LOCAL</span>
+        </div>
+        <div class="terminal-screen">
+          <div class="console-heading"><span data-i18n="consoleHeading">CONSOLA DE PRIVACIDAD</span><span class="console-session">SESIÓN 01</span></div>
+          <div class="console-tabs" role="tablist" aria-label="Vistas de la consola">
+            <lumen-button class="console-tab active" role="tab" aria-selected="true" data-console="summary" data-i18n="consoleTabSummary" variant="ghost">RESUMEN</lumen-button>
+            <lumen-button class="console-tab" role="tab" aria-selected="false" data-console="browser" data-i18n="consoleTabBrowser" variant="ghost">NAVEGADOR</lumen-button>
+            <lumen-button class="console-tab" role="tab" aria-selected="false" data-console="cookies" data-i18n="consoleTabCookies" variant="ghost">COOKIES</lumen-button>
+          </div>
+          <div class="console-stage" id="consoleStage" role="tabpanel">
+            <div class="console-intro"><span class="console-index">01</span><div><strong id="consoleTitle">Revisión rápida</strong><small id="consoleDescription">Una demostración sencilla de lo que se puede comprobar.</small></div></div>
+            <div class="console-stats" id="consoleStats"></div>
+            <div class="console-ip-check">
+              <label><input id="consoleIpConsent" type="checkbox"> <span data-i18n="consoleIpDisclosure">Si consultas, api.ipify.org recibirá tu IP pública.</span></label>
+              <lumen-button type="button" id="consoleIpButton" class="terminal-run" data-i18n="consoleIpButton" disabled variant="outline">[ Consultar IP pública ]</lumen-button>
+            </div>
+            <div class="terminal-run-output" id="terminalRunOutput" aria-live="polite"><span class="log-muted">Pulsa el botón para iniciar la prueba.</span></div>
+            <lumen-button type="button" class="terminal-run" id="runTerminalDemo" data-i18n="consoleRun" variant="outline">[ INICIAR PRUEBA LOCAL ]</lumen-button>
+          </div>
+          <div class="console-ext-tip" id="consoleExtTip" hidden></div>
+          <div class="console-footnote" data-i18n="consoleFootnote">Todo es un ejemplo ficticio. No se consulta ni se envía ningún dato.</div>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Sección de Servicios / Capacidades -->
+  <section class="home-section">
+    <div class="home-section-head">
+      <div class="terminal-label">$ platform.modules</div>
+      <h2 data-i18n="servicesTitle">Capacidades del <em>ecosistema</em></h2>
+      <p data-i18n="servicesSub">Herramientas modulares diseñadas para aprender, inspeccionar y proteger tu identidad digital.</p>
+    </div>
+    <div class="services-grid">
+      <article class="service-card" data-nav-page="lab" tabindex="0">
+        <div class="service-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+        </div>
+        <h3 data-i18n="srv1Title">Inspección Visual Local</h3>
+        <p data-i18n="srv1Desc">Detecta rostros, objetos, escenas, texto OCR y coordenadas GPS directamente en tu dispositivo sin subir la foto.</p>
+        <span class="service-link" data-i18n="srv1Link">01 · Escaner →</span>
+      </article>
+      <article class="service-card" data-nav-page="editorial" tabindex="0">
+        <div class="service-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        </div>
+        <h3 data-i18n="srv2Title">Oversharing &amp; Casos AEPD</h3>
+        <p data-i18n="srv2Desc">Reportajes breves sobre oversharing, suplantación y simulador interactivo de cookies de seguimiento.</p>
+        <span class="service-link" data-i18n="srv2Link">02 · Oversharing →</span>
+      </article>
+      <article class="service-card" data-nav-page="plugins" tabindex="0">
+        <div class="service-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><circle cx="12" cy="12" r="3"/></svg>
+        </div>
+        <h3 data-i18n="srv3Title">Plugins</h3>
+        <p data-i18n="srv3Desc">9 extensiones por peligro (Sharenting, Grooming, Ciberacoso, Phishing…) + Personalización completa (Temas Advanced/Extreme, JSON).</p>
+        <span class="service-link">03 · Plugins →</span>
+      </article>
+    </div>
+  </section>
+
+  <!-- Estadísticas -->
+  <section class="home-section">
+    <div class="stats-band">
+      <div class="stat-box">
+        <span class="stat-num" data-count="0">0</span>
+        <strong data-i18n="stat1Title">Bytes enviados por defecto</strong>
+        <small data-i18n="stat1Sub">El análisis de imágenes ocurre 100% en tu navegador.</small>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" data-count="10">10</span>
+        <strong data-i18n="stat2Title">Plugins disponibles</strong>
+        <small data-i18n="stat2Sub">9 extensiones por peligro + Personalización completa (Temas).</small>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" data-count="4">4</span>
+        <strong data-i18n="stat3Title">Motores locales</strong>
+        <small data-i18n="stat3Sub">Human, DETR, CLIP y Tesseract OCR + lector EXIF.</small>
+      </div>
+      <div class="stat-box">
+        <span class="stat-num" data-count="3">3</span>
+        <strong data-i18n="stat4Title">Idiomas nativos</strong>
+        <small data-i18n="stat4Sub">Castellano, Català e English en tiempo real.</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- Escenarios educativos hipotéticos; no son testimonios ni casos documentados -->
+  <section class="home-section">
+    <div class="home-section-head row-between">
+      <div>
+        <div class="terminal-label">$ editorial.examples</div>
+        <h2 data-i18n="scenariosTitle">Escenarios <em>ilustrativos</em></h2>
+        <p class="scenario-disclaimer" data-i18n="scenariosDisclaimer">Estos escenarios son ficticios y se crearon para explicar riesgos comunes; no son testimonios ni casos documentados.</p>
+      </div>
+      <div class="scenario-controls">
+        <button type="button" class="smallbtn" id="scenarioPrev" aria-label="Anterior">←</button>
+        <button type="button" class="smallbtn" id="scenarioNext" aria-label="Siguiente">→</button>
+      </div>
+    </div>
+    <div id="scenariosTrack" class="scenarios-grid" aria-live="polite"></div>
+  </section>
+</div>
+
+<!-- ==================== PÁGINA 2: EDITORIAL Y CASOS ==================== -->
+<div id="pageEditorial" data-page-view="editorial" hidden>
+  <div id="basePageView">
+    <div class="layout">
+      <nav class="side" aria-label="Índice editorial">
+        <div class="label" data-i18n="nav">NAVEGACIÓN</div>
+        <a href="#oversharing">01 / Oversharing</a>
+        <a href="#casos">02 / Casos reales</a>
+        <a href="#cookies">03 / Cookies</a>
+        <a href="#fuentes">04 / Fuentes</a>
+      </nav>
+      <div>
+        <section id="oversharing"><div class="panel"><div class="section-head"><span class="num">01</span><div><h2 data-i18n="oversharingTitle">¿Qué es compartir de más?</h2><p data-i18n="oversharingSub">Es contar o enseñar más información personal de la que querías.</p></div></div><div class="bodycopy"><p>Compartir de más es publicar información personal para más gente o durante más tiempo del que querías. Una foto o un comentario pueden parecer inofensivos, pero varios juntos pueden mostrar dónde estás, qué haces o quiénes son tus amigos.</p><p>Compartir no es malo por sí mismo. El problema es que otros pueden guardar y volver a compartir lo que publicas. Una foto puede enseñar tu escuela, tu casa o dónde estás ahora.</p></div><div class="cards"><lumen-card class="card" variant="muted" role="article"><h3>UBICACIÓN</h3><svg class="card-illustration" viewBox="0 0 280 108" role="img" aria-label="Ilustración de una foto que revela un lugar"><rect x="14" y="12" width="252" height="82" rx="3" fill="var(--surface-raised)" stroke="var(--line-soft)"/><circle cx="224" cy="32" r="10" fill="var(--green)" opacity=".7"/><path d="M25 80 82 42l37 26 38-32 91 44" fill="none" stroke="var(--mint)" stroke-width="3"/><path d="M148 48c0-10 8-18 18-18s18 8 18 18c0 13-18 32-18 32s-18-19-18-32Z" fill="var(--surface-color)" stroke="var(--green)" stroke-width="2"/><circle cx="166" cy="48" r="5" fill="var(--green)"/><path d="M29 88h75" stroke="var(--muted)" stroke-dasharray="3 5"/></svg><p>Las fotos y rutinas pueden mostrar dónde estás o dónde sueles ir.</p></lumen-card><lumen-card class="card" variant="muted" role="article"><h3>IDENTIDAD</h3><svg class="card-illustration" viewBox="0 0 280 108" role="img" aria-label="Ilustración de una tarjeta de identidad protegida"><rect x="27" y="14" width="226" height="80" rx="4" fill="var(--surface-raised)" stroke="var(--line-soft)"/><circle cx="79" cy="48" r="18" fill="none" stroke="var(--green)" stroke-width="2"/><path d="M48 84c3-16 14-24 31-24s28 8 31 24" fill="none" stroke="var(--mint)" stroke-width="2"/><path d="M130 38h79M130 53h57M130 68h72" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/><rect x="210" y="67" width="27" height="21" rx="3" fill="var(--surface-color)" stroke="var(--green)"/><path d="M216 67v-5a7 7 0 0 1 14 0v5" fill="none" stroke="var(--green)" stroke-width="2"/></svg><p>Tu cumpleaños, escuela o familia pueden ayudar a alguien a hacerse pasar por ti.</p></lumen-card><lumen-card class="card" variant="muted" role="article"><h3>CONTEXTO</h3><svg class="card-illustration" viewBox="0 0 280 108" role="img" aria-label="Ilustración de una publicación que se copia y comparte"><rect x="30" y="12" width="220" height="84" rx="3" fill="var(--surface-raised)" stroke="var(--line-soft)"/><path d="M30 31h220" stroke="var(--line-soft)"/><circle cx="43" cy="22" r="3" fill="var(--green)"/><circle cx="54" cy="22" r="3" fill="var(--amber)"/><circle cx="65" cy="22" r="3" fill="var(--red)"/><rect x="45" y="43" width="61" height="40" fill="var(--surface-color)" stroke="var(--muted)"/><path d="m49 77 17-17 11 10 9-8 16 18" fill="none" stroke="var(--mint)" stroke-width="2"/><path d="M127 49h99M127 61h78M127 73h88" stroke="var(--muted)" stroke-width="3" stroke-linecap="round"/><path d="M226 84c-7 8-19 9-27 4m0 0 2 9m-2-9 10-1" fill="none" stroke="var(--green)" stroke-width="2"/></svg><p>Puede verla gente que no conoces, y alguien puede guardarla aunque la borres.</p></lumen-card></div></div></section>
+
+        <section id="casos"><div class="panel"><div class="section-head"><span class="num">02</span><div><h2 data-i18n="casesTitle">Cuando la información se vuelve herramienta</h2><p>Dos ejemplos que aparecen en documentos oficiales de España.</p></div></div>
+        <div class="case"><div class="tag">Caso registrado por la AEPD · España</div><h3>Una menor suplantada en Facebook</h3><p>La memoria de la AEPD de 2012 recoge un caso en el que se investigó la suplantación de una menor en Facebook. Sirve para recordar que los datos y fotos que compartimos pueden ser copiados para crear perfiles falsos. La responsabilidad es de quien suplanta a otra persona.</p><a href="https://www.aepd.es/memorias/memoria-aepd-2012.pdf" target="_blank" rel="noopener">Ver memoria oficial de la AEPD ↗</a></div>
+        <div class="case"><div class="tag">Caso registrado por la AEPD · España</div><h3>Fotos de familia publicadas sin permiso</h3><p>La misma memoria de la AEPD recoge el caso de un fotógrafo que publicó en su web fotos encargadas por una pareja, incluidas imágenes de su bebé. Las fotos identificables también son datos personales. El caso recuerda que publicar una imagen requiere cuidado y, según la situación, permiso.</p><a href="https://www.aepd.es/memorias/memoria-aepd-2012.pdf" target="_blank" rel="noopener">Ver memoria oficial de la AEPD ↗</a></div>
+        <div class="note"><strong>Idea clave:</strong> Compartir una foto no hace culpable a quien aparece en ella. La responsabilidad es de quien suplanta, acosa o publica sin permiso.</div></div></section>
+
+        <section id="cookies"><div class="panel"><div class="section-head"><span class="num">03</span><div><h2 data-i18n="cookiesTitle">Cookies: qué son y cómo funcionan</h2><p data-i18n="cookiesSub">Son pequeños datos que una web guarda en tu navegador.</p></div></div><div class="bodycopy"><p>Cuando visitas una web, puede guardar un pequeño identificador en tu navegador. Al volver, tu navegador se lo enseña a esa web para recordar tu sesión o tus preferencias. Si una misma empresa aparece en varias webs, sus cookies pueden ayudarla a reconocer visitas en más de un sitio y mostrar anuncios personalizados.</p></div><div class="cookie-flow"><div class="step"><span class="n">01 / VISITA</span><h3>Abres una página</h3><p>El navegador solicita contenido al servidor del sitio.</p></div><div class="step"><span class="n">02 / RESPUESTA</span><h3>Se guarda un dato</h3><p>El sitio puede pedir guardar un identificador o preferencia.</p></div><div class="step"><span class="n">03 / REGRESO</span><h3>El navegador lo devuelve</h3><p>En otra petición al dominio, la cookie puede reconocer la sesión.</p></div><div class="step"><span class="n">04 / SEÑALES</span><h3>Se interpreta la actividad</h3><p>Cookies y otras tecnologías pueden apoyar medición y seguimiento.</p></div></div>
+        <div class="tracking-demo"><div class="terminal-label">$ prueba.de.seguimiento</div><h3>¿Qué puede ver una web sobre tu navegador?</h3><p>La web recibe tu IP cuando te conectas. Las cookies ayudan a reconocer el mismo navegador. Pulsa para ver una simulación con datos de este navegador; la IP será un ejemplo inventado.</p><lumen-button class="btn" id="runTracking" variant="default">[ Iniciar simulación local ]</lumen-button><div id="trackingOutput" class="tracking-output"><span>La simulación no consulta ningún servicio externo.</span></div><div class="real-ip-box"><label><input id="ipConsent" type="checkbox"> Quiero consultar mi IP pública. Para responder, <strong>api.ipify.org recibirá mi solicitud y mi IP</strong>. Esto no es necesario para la simulación.</label><lumen-button class="btn" id="showRealIp" disabled variant="default">[ Consultar mi IP real ]</lumen-button><div id="realIpOutput" class="real-ip-output" aria-live="polite"></div></div><p class="mini-note">Una web puede ver tu IP al conectarte, incluso sin cookies. La cookie ayuda a reconocer el navegador, pero no contiene la IP. La IP suele indicar una conexión o zona aproximada; no siempre una dirección exacta. <a href="https://www.ipify.org/" target="_blank" rel="noopener">Sobre el servicio ipify ↗</a></p></div><div class="demo"><div class="demo-head"><h3>SIMULADOR // cambia las opciones</h3><div class="switches"><lumen-button class="active" data-mode="basic" variant="secondary">Esencial</lumen-button><lumen-button data-mode="tracking" variant="secondary">Con rastreo</lumen-button></div></div><div class="demo-output" id="cookieOutput">El sitio guarda una cookie para recordar que has iniciado sesión. No necesita seguirte por otras webs.</div><div class="cookie-row" id="cookieChips"><span class="chip ok">sesión: activa</span><span class="chip ok">preferencia: idioma ES</span><span class="chip">rastreo externo: no simulado</span></div></div><p class="note" style="margin-top:14px">Bloquear cookies de terceros reduce algunas formas de seguimiento, pero no elimina todo el rastreo: existen píxeles, scripts, almacenamiento local y técnicas de huella digital. Los controles del navegador y las opciones de privacidad ayudan, pero no equivalen a anonimato.</p></div></section>
+
+        <section id="fuentes"><div class="panel"><div class="section-head"><span class="num">04</span><div><h2 data-i18n="sourcesTitle">Fuentes y lecturas</h2><p data-i18n="sourcesDesc">Documentación institucional y periodismo de primera mano consultados para esta página.</p></div></div><div class="sources"><a href="https://www.aepd.es/memorias/memoria-aepd-2012.pdf" target="_blank" rel="noopener">AEPD · Memoria anual de 2012, casos en redes e imágenes ↗</a><a href="https://www.aepd.es/preguntas-frecuentes/17-internet-y-redes-sociales/FAQ-1704-que-hacer-si-se-difunden-imagenes-en-las-que-aparezco" target="_blank" rel="noopener">AEPD · Qué hacer si difunden imágenes tuyas ↗</a><a href="https://www.ftc.gov/es/política-de-privacidad-y-noticias/política-de-privacidad/cookies-de-internet" target="_blank" rel="noopener">FTC · Cookies explicadas en español ↗</a><a href="https://consumer.ftc.gov/articles/how-websites-and-apps-collect-and-use-your-information" target="_blank" rel="noopener">FTC · Cómo recogen información las páginas web ↗</a></div><div id="extensionSourcesGroup" class="extension-sources-group" hidden></div><div class="footer"><strong>Para llevarte:</strong> comparte con intención, revisa quién puede ver una publicación y considera esperar antes de mostrar tu ubicación en tiempo real. La privacidad no consiste en desaparecer: consiste en elegir qué revelar y a quién.</div></div></section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PÁGINA 3: LABORATORIO DE PRIVACIDAD ==================== -->
+<div id="pageLab" data-page-view="lab" hidden>
+  <section id="analizador"><div class="panel"><div class="section-head"><span class="num">LAB</span><div><h2 data-i18n="imageTitle">Revisión de privacidad // revisa tu imagen</h2><p>Al elegir una imagen, se revisan sus metadatos GPS y pistas de ubicación que puedan leerse, como direcciones o coordenadas.</p></div></div><div class="image-tool">
+  <div class="page-metadata-tool"><div class="terminal-label">$ page.metadata_scan</div><h3>Analiza los metadatos de una página web</h3><p class="mini-note">Introduce una URL pública. El servidor descargará solo el HTML (máximo 1,5 MB) para identificar datos que aparecen realmente en el código de la página. No se ejecutan scripts.</p><form id="pageMetadataForm" class="page-metadata-form"><label for="pageUrl">Dirección de la página</label><div class="page-metadata-controls"><input id="pageUrl" name="url" type="url" placeholder="https://ejemplo.com" autocomplete="url" required><lumen-button class="btn" id="pageMetadataButton" type="submit" variant="default">[ Analizar metadatos ]</lumen-button></div></form><div id="pageMetadataStatus" class="mini-note" role="status" aria-live="polite">El análisis distinguirá datos encontrados de los que faltan.</div><div id="pageMetadataResults" class="page-metadata-results" aria-live="polite"></div></div>
+  <div class="upload-zone" id="dropZone"><div class="upload-icon">▧</div><div><strong>ARRASTRA UNA IMAGEN AQUÍ</strong><br><span>o selecciónala desde tu dispositivo · JPG, PNG, WebP</span></div><label class="btn file-pick">[ Seleccionar imagen ]<input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp"></label></div>
+  <div class="image-grid"><div class="preview-box"><div class="terminal-label">$ image.preview</div><div class="preview-placeholder" id="previewPlaceholder">SIN IMAGEN CARGADA</div><img id="imagePreview" alt="Vista previa de la imagen seleccionada" hidden><div class="file-info" id="fileInfo"></div></div><div class="metadata-box"><div class="terminal-label">$ metadata.scan</div><div id="metadataOutput" class="metadata-output">Esperando archivo. El análisis se realiza localmente en este dispositivo.</div><lumen-button class="btn" id="stripButton" disabled variant="default">[ Eliminar metadatos y descargar ]</lumen-button><p class="mini-note">Crea una copia nueva mediante canvas (reconversión), sin alterar el archivo original.</p></div></div>
+  <div class="visual-check"><div class="terminal-label">$ image.privacy_scan</div><p data-i18n="localAiIntro">Al elegir una imagen, revisamos sus metadatos. Pulsa para iniciar el análisis visual local.</p><div class="cloud-consent"><lumen-button class="btn" id="localAiButton" data-i18n="localAiButton" disabled variant="default">[ Analizar contenido y texto con IA local ]</lumen-button><p class="mini-note" data-i18n="localAiDisclosure">La imagen no se envía. El análisis visual local usa Human para rostros, DETR para objetos, CLIP para escenas y OCR para texto. La primera carga puede tardar y consumir datos; después, los modelos pueden quedar en la caché del navegador.</p><p class="mini-note" data-i18n="githubHumanSource">Detector de rostros: <a href="https://github.com/vladmandic/human" target="_blank" rel="noopener">Human en GitHub · licencia MIT ↗</a></p><p class="mini-note"><a href="https://github.com/MikeKovarik/exifr" target="_blank" rel="noopener">Exifr en GitHub · metadatos y GPS ↗</a></p><p id="localAiStatus" class="mini-note" role="status">Selecciona una imagen para revisar sus metadatos; el análisis visual es opcional.</p><details class="advanced-options"><summary data-i18n="advancedOptionsTitle">Opciones avanzadas</summary><div class="external-ai-option"><div class="terminal-label">$ visual.search_api // opcional</div><p data-i18n="externalAiIntro">Análisis visual externo tipo Lens con Gemini: puede describir la escena, leer texto visible y señalar pistas de lugar. No busca imágenes similares ni garantiza identificar el sitio.</p><div class="api-key-field"><label for="externalAiKey" data-i18n="externalAiKeyLabel">Clave API de Gemini</label><a href="https://aistudio.google.com/api-keys" target="_blank" rel="noopener" data-i18n="externalAiGetKey">Crear o consultar una clave gratuita ↗</a><input id="externalAiKey" type="password" autocomplete="off" spellcheck="false" placeholder="AIza…"><p class="mini-note" data-i18n="externalAiKeyNote">La clave se mantiene solo en esta pestaña y se envía al servidor local cuando solicitas el análisis. No se guarda en el navegador ni en disco. En una red Wi-Fi compartida, otras personas podrían interceptar el tráfico HTTP: usa esta opción solo en una red de confianza.</p></div><label><input id="externalAiConsent" type="checkbox" disabled><span data-i18n="externalAiConsent">Acepto enviar una copia reducida de esta imagen a Google Gemini para el análisis. La copia no incluye los metadatos EXIF; en la cuota gratuita, Google puede usar las solicitudes para mejorar sus productos.</span></label><lumen-button class="btn" id="externalAiButton" disabled variant="default" data-i18n="externalAiButton">[ Analizar con Gemini (externo) ]</lumen-button><p id="externalAiStatus" class="mini-note" role="status" data-i18n="externalAiLoading">Comprobando si el servidor local tiene la API configurada…</p><div id="externalAiResult" class="result external-ai-result" aria-live="polite" hidden></div><p class="mini-note"><a href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener" data-i18n="externalAiPricing">Cuota gratuita y límites actuales de Gemini ↗</a></p></div></details></div><div class="result image-result" id="imageResult" aria-live="polite"><h3>ESPERANDO IMAGEN</h3><p>Elige JPG, PNG o WebP para iniciar el análisis local.</p></div></div></div>
+  <p class="note" style="margin-top:15px" data-i18n="imageTransparency"><strong>Transparencia:</strong> el análisis local de metadatos, rostros, objetos y texto se procesa en este dispositivo. La opción externa solo envía una copia reducida a Google si la activas y aceptas expresamente. Los modelos pueden pasar por alto detalles o equivocarse; no identifican personas ni garantizan una ubicación.</p></div></section>
+</div>
+
+<!-- ==================== PÁGINA 4: PLUGINS (EXTENSIONES + TEMAS) ==================== -->
+<div id="pluginsPageView" class="plugins-hub" data-page-view="plugins" hidden>
+  <section id="pluginsHubHero" class="plugins-hub-hero" aria-live="polite"></section>
+
+  <!-- Tabs para cambiar entre Extensiones y Temas -->
+  <nav id="pluginsTabs" class="plugins-tabs" aria-label="Selector de plugins" role="tablist">
+    <button type="button" class="plugins-tab active" role="tab" aria-selected="true" data-plugins-tab="extensions" data-i18n="pluginsTabExtensions">Extensiones (9)</button>
+    <button type="button" class="plugins-tab" role="tab" aria-selected="false" data-plugins-tab="themes" data-i18n="pluginsTabThemes">Temas y Personalización</button>
+  </nav>
+
+  <!-- Panel de Extensiones -->
+  <section id="pluginsExtensionsPanel" class="plugins-panel" role="tabpanel" aria-labelledby="pluginsTabExtensions">
+    <nav id="pluginsExtHubTabs" class="ext-hub-tabs" aria-label="Selector de extensiones"></nav>
+    <section id="pluginsExtCatalogPanel" class="extension-manager"></section>
+    <div id="pluginsExtDetailView" class="ext-detail-view" hidden></div>
+  </section>
+
+  <!-- Panel de Temas/Personalización -->
+  <section id="pluginsThemesPanel" class="plugins-panel" role="tabpanel" aria-labelledby="pluginsTabThemes" hidden>
+    <section class="ext-hub-hero" style="margin-bottom:18px">
+      <div class="eyebrow" data-i18n="settingsEyebrow">[ monkeytype-inspired studio · niveles advanced y extreme ]</div>
+      <h1 data-i18n="settingsPageTitle">Estudio de <span class="editorial-italic">personalización</span></h1>
+      <p data-i18n="settingsPageSub">Modifica colores, tipografías, geometría, efectos y crea tus propios temas compartibles.</p>
+    </section>
+    <section class="panel language-settings">
+      <div>
+        <h2 data-i18n="languageSettingsTitle">Idioma</h2>
+        <p data-i18n="languageSettingsSub">Elige el idioma de la interfaz.</p>
+      </div>
+      <label class="select-field language-select-field" for="languageSelectPlugins">
+        <span data-i18n="languageSettingsLabel">Idioma de la interfaz</span>
+        <select id="languageSelectPlugins">
+          <option value="es">Español</option>
+          <option value="ca">Català</option>
+          <option value="en">English</option>
+        </select>
+      </label>
+    </section>
+    <div id="pluginsSettingsPageMount"></div>
+  </section>
+</div>
+
+<!-- ==================== PÁGINA 5: KIDS MODE ==================== -->
+<div id="pageKids" data-page-view="kids" hidden>
+  <section id="kids-mode" class="kids-section"><div class="panel"><div class="section-head"><span class="num">KIDS</span><div><h2>Kids Mode</h2><p data-i18n="kidsIntro">Consejos sencillos para usar internet con más seguridad. No tienes que resolverlo todo a solas.</p></div></div><div class="kids-welcome"><span class="kids-spark">✦</span><div><strong data-i18n="kidsWelcomeTitle">Tu privacidad importa</strong><p data-i18n="kidsWelcomeText">Internet puede ser divertido. Si algo te hace sentir raro o incómodo, para y cuéntaselo a una persona adulta de confianza.</p></div></div><div class="kids-cards"><article class="kids-card"><span class="kids-icon">⌂</span><h3 data-i18n="kidsCard1Title">Guarda tus datos</h3><p data-i18n="kidsCard1Text">No publiques tu dirección, teléfono, escuela, contraseñas ni dónde estás ahora.</p></article><article class="kids-card"><span class="kids-icon">◉</span><h3 data-i18n="kidsCard2Title">Piensa antes de enviar</h3><p data-i18n="kidsCard2Text">Una foto o mensaje se puede copiar. Si no quieres que otras personas lo vean, no lo compartas.</p></article><article class="kids-card"><span class="kids-icon">✋</span><h3 data-i18n="kidsCard3Title">Puedes decir que no</h3><p data-i18n="kidsCard3Text">No tienes que responder a quien te pida secretos, fotos o datos personales.</p></article></div><div class="kids-quiz" id="kidsQuiz"><div class="terminal-label" data-i18n="kidsQuizLabel">✦ MINI RETO</div><h3 data-i18n="kidsQuizTitle">Antes de compartir, haz esta revisión</h3><p class="quiz-question" id="kidsQuizQuestion" tabindex="-1" aria-live="polite">¿Aparecen tu nombre completo, dirección, colegio, teléfono o contraseña?</p><p class="quiz-private-note" data-i18n="kidsQuizPrivacyNote">No pongas aquí datos personales. Tus respuestas no se guardan.</p><div class="quiz-progress"><span id="kidsQuizProgressLabel" aria-live="polite">Pregunta 1 de 4</span><progress id="kidsQuizProgress" max="4" value="1" aria-label="Progreso del cuestionario"></progress></div><div class="quiz-options" id="kidsQuizOptions" role="group" aria-labelledby="kidsQuizQuestion"></div><div class="quiz-controls"><lumen-button id="kidsQuizBack" class="quiz-control" type="button" variant="secondary" disabled>← Atrás</lumen-button><lumen-button id="kidsQuizNext" class="quiz-control" type="button" variant="default" disabled>Siguiente →</lumen-button><lumen-button id="kidsQuizReset" class="quiz-control" type="button" variant="secondary" hidden>Volver a empezar</lumen-button></div><div class="quiz-feedback" id="quizFeedback" aria-live="polite" role="status"></div></div><p class="kids-reminder" data-i18n="kidsReminder">Si alguien te asusta, te presiona o te pide guardar un secreto que te incomoda: cierra la conversación y pide ayuda. No es culpa tuya.</p><div id="kidsExtensionTip" class="kids-extension-tip" hidden></div><div id="kidsModeStatus" class="kids-mode-status" aria-live="polite"></div></div></section>
+</div>
+
+</main>
+
+<!-- Footer completo -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div>
+      <div class="brand"><span class="brand-mark" aria-hidden="true"></span><span>OversharingUtils</span></div>
+      <p class="mini-note" data-i18n="footerTagline">Proyecto educativo de Sergi + Hugo · Privacidad digital, análisis local e identidad visual personalizable.</p>
+    </div>
+    <div class="footer-links">
+      <strong data-i18n="footerNavTitle">Páginas</strong>
+      <button type="button" class="link-btn" data-nav-page="home" data-i18n="homeBtn">Inicio</button>
+      <button type="button" class="link-btn" data-nav-page="editorial" data-i18n="editorialBtn">Oversharing</button>
+      <button type="button" class="link-btn" data-nav-page="lab" data-i18n="labBtn">Escaner</button>
+      <button type="button" class="link-btn" data-nav-page="plugins" data-i18n="pluginsBtn">Plugins</button>
+    </div>
+    <div class="footer-links">
+      <strong data-i18n="footerHelpTitle">Ayuda oficial</strong>
+      <a href="https://www.aepd.es/" target="_blank" rel="noopener">AEPD España ↗</a>
+      <a href="https://www.incibe.es/linea-de-ayuda-en-ciberseguridad" target="_blank" rel="noopener">INCIBE 017 ↗</a>
+      <a href="https://internetsegura.cat/" target="_blank" rel="noopener">Internet Segura ↗</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>OversharingUtils v2.0 // Editorial &amp; Privacy Lab</span>
+    <span>Sergi + Hugo · IA contra el oversharing</span>
+  </div>
+</footer>
+
+<script src="lumen-ui.js" defer></script>
+<script src="script.js?v=9" defer></script>
+</body>
+</html>
